@@ -29,7 +29,8 @@ import javax.lang.model.util.SimpleTypeVisitor8
 import javax.lang.model.util.Types
 import javax.tools.StandardLocation
 import org.eclipse.xtend.lib.annotations.Accessors
-import org.jgrapht.alg.StrongConnectivityInspector
+import org.eclipse.xtext.xbase.lib.IterableExtensions
+import org.jgrapht.alg.connectivity.KosarajuStrongConnectivityInspector
 import org.jgrapht.graph.DefaultDirectedGraph
 import org.jgrapht.graph.DefaultEdge
 
@@ -251,9 +252,9 @@ class TypesRegistry {
 				g.addEdge(v1, v2)]
 		]
 
-		val ci = new StrongConnectivityInspector<String, DefaultEdge>(g)
+		val ci = new KosarajuStrongConnectivityInspector<String, DefaultEdge>(g)
 
-		ci.stronglyConnectedSets.filter [
+		ci.stronglyConnectedSets().filter [
 			size > 1 || //Mindestens 2 Klassen, die gegenseitig voneinander abhängen.
 			size == 1 && {
 				val v = head;
@@ -429,7 +430,7 @@ class TypesRegistry {
 	 * we split be space and return the last element.
 	 */
 	def guessTypeNameFromToString(TypeMirror errorType) {
-		val name = errorType.toString().trim().split("\\s+").last
+		val name = IterableExtensions.last(errorType.toString().trim().split("\\s+"))
 		
 		if(name.startsWith("<any?>.")){
 			//Javac

@@ -7,6 +7,7 @@ import javax.lang.model.element.Element
 import de.japkit.rules.RuleException
 import static extension de.japkit.rules.RuleUtils.withPrefix
 import org.eclipse.xtext.xbase.lib.Functions.Function0
+import org.eclipse.xtext.xbase.lib.IterableExtensions
 import de.japkit.services.TypeElementNotFoundException
 
 /** At several places in meta annotations it is possible to either directly use an expression or to refer to a function to be called. */
@@ -118,7 +119,7 @@ class ExpressionOrFunctionCallRule<T> extends AbstractRule implements Function0<
 					} 
 				}
 				if(!type.isInstance(r)) {
-					throw new RuleException('''The function «functionRules.last?.metaElement?.simpleName» returned «r» of type «r?.class», but the required type is «type»''')
+					throw new RuleException('''The function «IterableExtensions.last(functionRules)?.metaElement?.simpleName» returned «r» of type «r?.class», but the required type is «type»''')
 				}
 				r
 			] else exprResult

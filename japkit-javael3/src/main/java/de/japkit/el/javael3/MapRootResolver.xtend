@@ -22,10 +22,6 @@ class MapRootResolver extends ELResolver {
 		return if(isResolvable(context)) String else null;
 	}
 	
-	override getFeatureDescriptors(ELContext context, Object base) {
-		return null;
-	}
-	
 	override getType(ELContext context, Object base, Object property) {
 		return if(isResolvable(context, base, property)) { 
 			context.propertyResolved = true

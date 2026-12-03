@@ -1,9 +1,9 @@
 package de.japkit.test.members;
 
 import static java.util.Arrays.asList;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import de.japkit.test.members.MembersExampleGen.SomeInnerClass;
 
@@ -25,7 +25,7 @@ public class MembersTest {
 		gen.fixedField = "0";
 		gen.fieldA = "1";
 		gen.fieldB = "2";
-		assertEquals("toString", "MembersExample {fixedField=0, fieldA=1, fieldB=2}", gen.toString());
+		assertEquals("MembersExample {fixedField=0, fieldA=1, fieldB=2}", gen.toString(), "toString");
 	}
 
 }

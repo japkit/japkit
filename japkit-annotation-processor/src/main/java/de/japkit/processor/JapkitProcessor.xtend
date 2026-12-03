@@ -22,7 +22,6 @@ import java.util.Set
 import javax.annotation.processing.AbstractProcessor
 import javax.annotation.processing.ProcessingEnvironment
 import javax.annotation.processing.RoundEnvironment
-import javax.annotation.processing.SupportedSourceVersion
 import javax.lang.model.SourceVersion
 import javax.lang.model.element.AnnotationMirror
 import javax.lang.model.element.TypeElement
@@ -40,7 +39,7 @@ import de.japkit.rules.RuleException
 import java.io.StringWriter
 import java.io.PrintWriter
 
-@SupportedSourceVersion(SourceVersion.RELEASE_6)
+
 /**
  * Processes all annotations annotated with @GenerateClass.
  */
@@ -129,6 +128,10 @@ class JapkitProcessor extends AbstractProcessor {
 
 	override getSupportedOptions() {
 		#{"annotations", "diagnosticMessages", "templateDir"}
+	}
+
+	override getSupportedSourceVersion() {
+		SourceVersion.latestSupported
 	}
 	
 	override process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {

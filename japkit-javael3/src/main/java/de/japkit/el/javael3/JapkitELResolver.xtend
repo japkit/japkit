@@ -108,11 +108,6 @@ class JapkitELResolver extends ELResolver {
 		delegate.getCommonPropertyType(context, base)
 	}
 	
-	override getFeatureDescriptors(ELContext context, Object base) {
-		//Not exact for the japkit extensions !?
-		delegate.getFeatureDescriptors(context, base)
-	}
-	
 	override isReadOnly(ELContext context, Object base, Object property) {
 		true
 	}

@@ -1,8 +1,9 @@
 package de.japkit.test.members.constructor;
 
-import static junit.framework.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests if all expected artifacts have been generated and the generated
@@ -30,9 +31,9 @@ public class ConstructorTest {
 
 	}
 
-	@Test(expected = NullPointerException.class)
+	@Test
 	public void testNullCheck() {
-		new ConstructorExampleGen(0, 11, "abcdefg", null);
+		assertThrows(NullPointerException.class, () -> new ConstructorExampleGen(0, 11, "abcdefg", null));
 	}
 
 }
