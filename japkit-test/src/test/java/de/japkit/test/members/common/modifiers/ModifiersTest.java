@@ -1,6 +1,6 @@
 package de.japkit.test.members.common.modifiers;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.lang.reflect.Member;
 import java.lang.reflect.Modifier;
@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ModifiersTest {
 
@@ -60,8 +60,8 @@ public class ModifiersTest {
 			try {
 				M member = getMember.apply(e.getKey());
 				// field.setAccessible(true);
-				assertEquals("Wrong modifiers: " + member + ", expected: " + Modifier.toString(e.getValue()) + ".", e.getValue(),
-						getModifiers.apply(member));
+				assertEquals(e.getValue(), getModifiers.apply(member),
+						"Wrong modifiers: " + member + ", expected: " + Modifier.toString(e.getValue()) + ".");
 			} catch (Exception ex) {
 				throw new RuntimeException(ex);
 			}

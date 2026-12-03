@@ -4,7 +4,7 @@
 	<parent>
 		<groupId>com.github.japkit</groupId>
 		<artifactId>japkit-parent</artifactId>
-		<version>2.1-SNAPSHOT</version>
+		<version>3.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>japkit-groovy</artifactId>
 	<name>Japkit Annotation Processor - Groovy EL Provider</name>
@@ -24,9 +24,6 @@
 					<!-- set verbose to be true if you want lots of
 					uninteresting messages -->
 					<!-- <verbose>true</verbose> -->
-					<compilerArguments>
-						<indy />
-					</compilerArguments>
 					<!-- To prevent the annotation processor to call itself... -->
 					<proc>none</proc>
 				</configuration>
@@ -34,13 +31,13 @@
 					<dependency>
 						<groupId>org.codehaus.groovy</groupId>
 						<artifactId>groovy-eclipse-compiler</artifactId>
-						<version>3.9.0</version>
+						<version>3.9.1</version>
 					</dependency>
 
 					<dependency>
 						<groupId>org.codehaus.groovy</groupId>
 						<artifactId>groovy-eclipse-batch</artifactId>
-						<version>4.0.13-03</version>
+						<version>5.1.4-01</version>
 					</dependency>
 
 				</dependencies>
@@ -67,13 +64,13 @@
 		<dependency>
 			<groupId>com.github.japkit</groupId>
 			<artifactId>japkit-annotation-processor</artifactId>
-			<version>2.1-SNAPSHOT</version>
+			<version>${project.version}</version>
 		</dependency>
 
 		<dependency>
 			<groupId>org.apache.groovy</groupId>
 			<artifactId>groovy-all</artifactId>
-			<version>4.0.13</version>
+			<version>5.1.4</version>
 			<type>pom</type>
 		</dependency>
 	</dependencies>

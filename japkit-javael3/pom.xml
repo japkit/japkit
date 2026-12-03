@@ -5,7 +5,7 @@
 		<relativePath>../japkit-xtend-parent/pom.xml</relativePath>
 		<groupId>com.github.japkit</groupId>
 		<artifactId>japkit-xtend-parent</artifactId>
-		<version>2.1-SNAPSHOT</version>
+		<version>3.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>japkit-javael3</artifactId>
 	<name>Japkit Annotation Processor - Java EL Version 3 Provider</name>
@@ -18,7 +18,7 @@
 				<configuration>
 					<!-- Prevent the processor from running. TODO: Move EL-Provider API 
 						out of japkit-annotation-processor. -->
-					<compilerArgument>-proc:none</compilerArgument>
+					<proc>none</proc>
 				</configuration>
 			</plugin>
 		</plugins>
@@ -28,13 +28,13 @@
 		<dependency>
 			<groupId>com.github.japkit</groupId>
 			<artifactId>japkit-annotation-processor</artifactId>
-			<version>2.1-SNAPSHOT</version>
+			<version>${project.version}</version>
 		</dependency>
 
 		<dependency>
 		    <groupId>jakarta.el</groupId>
 		    <artifactId>jakarta.el-api</artifactId>
-		    <version>5.0.1</version>
+		    <version>6.0.1</version>
 			<!-- The API comes with the EL implementation and usually has a hardwired default impl set in ExpressionFactory. -->
 			<scope>provided</scope>
 		</dependency>

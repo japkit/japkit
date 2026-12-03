@@ -1,9 +1,9 @@
 package de.japkit.test.members.common.condition;
 
 import static java.util.Arrays.asList;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ConditionTest {
 
@@ -17,8 +17,8 @@ public class ConditionTest {
 	@Test
 	public void conditonFalseTest() {
 		Class<?> genClass = new ConditionExampleFalseGen().getClass();
-		assertEquals("Shall have no fields.", 0, genClass.getDeclaredFields().length);
-		assertEquals("Shall have no methods", 0, genClass.getDeclaredMethods().length);
-		assertEquals("Shall have no inner classes", 0, genClass.getDeclaredClasses().length);
+		assertEquals(0, genClass.getDeclaredFields().length, "Shall have no fields.");
+		assertEquals(0, genClass.getDeclaredMethods().length, "Shall have no methods");
+		assertEquals(0, genClass.getDeclaredClasses().length, "Shall have no inner classes");
 	}
 }

@@ -1,13 +1,14 @@
 package de.japkit.test.members.field;
 
 import static java.util.Arrays.asList;
-import static junit.framework.Assert.assertEquals;
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests if all expected artifacts have been generated and the generated methods
@@ -42,10 +43,10 @@ public class FieldTest {
 		assertArrayEquals(new String[] { "someString", "someInt", "someStringList" }, FieldExampleGen.FIELD_NAMES);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void testNullCheck() {
 		FieldExampleGen gen = new FieldExampleGen();
-		gen.someString(null);
+		assertThrows(IllegalArgumentException.class, () -> gen.someString(null));
 	}
 
 }
