@@ -30,7 +30,7 @@ class GetterSetterRules {
 		val fluent =  metaAnnotation.value("fluent", boolean);
 		//Note: These rules fall back to the source element type, if there is no template
 		val nameRule = createNameExprRule(null, template, null)
-		val typeRule = createTypeRule(null, template?.asType, null)
+		val typeRule = createTypeRule(null, template?.asType, template, null)
 		val commentRule = createCommentRule(metaAnnotation, null,  avPrefix, null)
 		new MethodRule(metaAnnotation,  avPrefix,
 			null,
@@ -54,7 +54,7 @@ class GetterSetterRules {
 		val chain =  metaAnnotation.value("chain", boolean);
 		//Note: These rules fall back to the source element type, if there is no template
 		val nameRule = createNameExprRule(null, template, null)
-		val typeRule = createTypeRule(null, template?.asType, null)
+		val typeRule = createTypeRule(null, template?.asType, template, null)
 		val commentRule = createCommentRule(metaAnnotation, null,  avPrefix, null)
 		new MethodRule(metaAnnotation, avPrefix,
 			null,

@@ -36,7 +36,7 @@ class FieldRule extends MemberRuleSupport<VariableElement, GenField> {
 	
 	
 	protected def ()=>TypeMirror createTypeRule() {
-		createTypeRule(metaAnnotation, template?.asType, null)
+		createTypeRule(metaAnnotation, template?.asType, template, null)
 	}
 	
 	override protected createMember(String name) {

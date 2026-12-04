@@ -68,7 +68,9 @@ class CaseRule<T> extends AbstractRule implements Function0<T>, ICodeFragmentRul
 				metaElement?.createFunctionRule 
 				//Für den häufigen Fall des "Type-Switch". Ist nicht ganz allgemein, könnten ja auch Functions mit beliebigen Rückgabetypen sein.
 				//Die Möglichkeit, Paramter per Type-Argumenten zu übergeben ist aber gegenwärtig an den TypeResolver gebunden.
-				?: createTypeRule(null, metaElement.asType(), null);
+				//The type of the case is written in the template. Thus, its type-use annotations are taken over (see
+				//TypeResolver, rule 1). The case element itself is not generated, so rule 2 does not apply (null).
+				?: createTypeRule(null, metaElement.asType(), null, null);
 			}
 		if (rule === null) {
 			throw new RuleException('''Case rule «metaElement?.simpleName ?: metaAnnotation» must either have a value or be put on an element that is a function.''');

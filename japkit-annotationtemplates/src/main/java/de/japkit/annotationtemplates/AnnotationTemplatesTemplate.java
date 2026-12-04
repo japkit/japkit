@@ -2,6 +2,8 @@ package de.japkit.annotationtemplates;
 
 import static de.japkit.metaannotations.classselectors.ClassSelectorKind.INNER_CLASS_NAME;
 
+import java.lang.annotation.Target;
+
 import javax.lang.model.element.ElementKind;
 
 import de.japkit.annotations.AnnotationTemplate;
@@ -30,7 +32,14 @@ public class AnnotationTemplatesTemplate {
 			nameExpr = "#{src.asElement().simpleName}_",
 			kind = ElementKind.ANNOTATION_TYPE,
 			templates = @TemplateCall(AnnotationTemplateAVMembers.class),
-			annotations = @Annotation(targetAnnotation=AnnotationTemplate.class, values = @AV(name = "targetAnnotation", expr="#{src}")))
+			annotations = {
+					@Annotation(targetAnnotation = AnnotationTemplate.class, values = @AV(name = "targetAnnotation", expr = "#{src}")),
+					// If the target annotation can be used on types, the annotation template can be used there, too.
+					// Without @Target, an annotation is applicable in all declaration contexts. So, those are kept.
+					@Annotation(targetAnnotation = Target.class,
+							cond = "#{src.asElement().at['java.lang.annotation.Target'] != null && src.asElement().at['java.lang.annotation.Target'].value.stream().map(t -> t.simpleName.toString()).toList().contains('TYPE_USE')}",
+							values = @AV(name = "value",
+									expr = "#{['ANNOTATION_TYPE', 'CONSTRUCTOR', 'FIELD', 'LOCAL_VARIABLE', 'METHOD', 'MODULE', 'PACKAGE', 'PARAMETER', 'RECORD_COMPONENT', 'TYPE', 'TYPE_PARAMETER', 'TYPE_USE']}")) })
 	//Does not work, since japkit annotations are not copied:
 	//@de.japkit.annotations.AnnotationTemplate(targetAnnotation = SrcType.class)
 	public @interface AnnotationName_ {
