@@ -127,7 +127,8 @@ public class TypeUseTemplate extends @TypeUseMarker TypeUseBase implements @Type
 
 	/**
 	 * Getters and setters get the type of the field including its type-use annotations (also if they are on the
-	 * outermost type).
+	 * outermost type). If an annotation shall only be on the field, write the accessor as template method with its own
+	 * type instead.
 	 */
 	@Field(getter = @Getter, setter = @Setter)
 	private @TypeUseMarker List<@TypeUseMarker String> withAccessors;
