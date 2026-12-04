@@ -430,7 +430,7 @@ class TypesRegistry {
 	 * we split be space and return the last element.
 	 */
 	def guessTypeNameFromToString(TypeMirror errorType) {
-		val name = IterableExtensions.last(errorType.toString().trim().split("\\s+"))
+		val name = IterableExtensions.lastOrNull(errorType.toString().trim().split("\\s+"))
 		
 		if(name.startsWith("<any?>.")){
 			//Javac

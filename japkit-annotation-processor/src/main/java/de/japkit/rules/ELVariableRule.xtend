@@ -5,7 +5,6 @@ import javax.lang.model.element.AnnotationMirror
 import javax.lang.model.element.Element
 import javax.lang.model.element.TypeElement
 import org.eclipse.xtend.lib.annotations.Data
-import de.japkit.rules.RuleException
 
 @Data
 class ELVariableRule extends AbstractRule implements IParameterlessFunctionRule<Object> {
@@ -64,7 +63,7 @@ class ELVariableRule extends AbstractRule implements IParameterlessFunctionRule<
 	def Object eval(Object src) {
 		inRule[
 			if (beanClass !== null) {			
-				if(createBeanInstance) handleException(null, "bean") [beanClass.newInstance] else beanClass;
+				if(createBeanInstance) handleException(null, "bean") [beanClass.getDeclaredConstructor().newInstance] else beanClass;
 			} else
 				exprOrFunctionCallRule.apply
 		]

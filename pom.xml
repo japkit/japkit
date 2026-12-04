@@ -215,6 +215,13 @@
 					<plugin>
 						<artifactId>maven-jar-plugin</artifactId>
 						<executions>
+							<!-- also avoids the "JAR will be empty" warning for the main jar -->
+							<execution>
+								<id>default-jar</id>
+								<configuration>
+									<classesDirectory>${basedir}/src/placeholder-docs</classesDirectory>
+								</configuration>
+							</execution>
 							<execution>
 								<id>placeholder-sources</id>
 								<phase>package</phase>
