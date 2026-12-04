@@ -14,6 +14,8 @@ import de.japkit.services.MessageCollector
 import de.japkit.services.TypeElementNotFoundException
 import de.japkit.services.TypesExtensions
 import de.japkit.services.TypesRegistry
+import java.lang.annotation.ElementType
+import java.lang.annotation.Target
 import java.util.List
 import java.util.Set
 import javax.lang.model.element.AnnotationMirror
@@ -92,8 +94,10 @@ class TypeResolver {
 	 *    its type, although the compiler reports them for the leftmost type position, too (see resolveTemplateType).
 	 * 3. Annotations of all other compiler types are never taken over (resolveType). This covers types from the source,
 	 *    results of type functions, types of copied members and annotation values.
-	 * 4. Annotations that have been taken over into a Gen* type are kept, also if the type is rebuilt. For example, the
-	 *    getter for a field of type List<@Valid Child> returns List<@Valid Child>.
+	 * 4. Annotations that have been taken over into a Gen* type are kept, also if the type is rebuilt. For example, a
+	 *    type function returning the type of a generated element keeps its annotations.
+	 * 5. Getters and setters generated for a field (@Getter, @Setter) only get the annotations of the field type that
+	 *    are not applicable to declarations (see accessorType).
 	 */
 
 	/**
@@ -302,6 +306,81 @@ class TypeResolver {
 		annotatedType.annotationMirrors = (existingAnnotations + annotations).toList
 		annotatedType
 	}
+
+	/**
+	 * The type of a getter or setter generated for a field of the given type (rule 5).
+	 * <p>
+	 * Type-use annotations that are only applicable to types (target TYPE_USE and maybe TYPE_PARAMETER) qualify the type,
+	 * for example JSpecify's Nullable. They are kept, as for the accessors of records. Type-use annotations that are also
+	 * applicable to declarations are rather metadata of the property, for example Bean Validation's Valid in
+	 * {@code List<@Valid Child>}. They are removed, since frameworks evaluate them on the field and on the getter. For example,
+	 * Hibernate Validator would validate the elements twice. This is the same criterion as for rule 2.
+	 */
+	def TypeMirror accessorType(TypeMirror fieldType) {
+		fieldType.withoutAnnotationsApplicableToDeclarations
+	}
+
+	/**
+	 * Returns the type without the type-use annotations that are applicable to declarations, at any position. Returns the
+	 * type itself if there are none.
+	 */
+	private def TypeMirror withoutAnnotationsApplicableToDeclarations(TypeMirror type) {
+		if (!(type instanceof GenTypeMirror)) {
+			// Only Gen* types carry type-use annotations that are rendered.
+			return type
+		}
+		val annotations = (type as GenTypeMirror).annotationMirrors
+		val keptAnnotations = annotations.filter[!applicableToDeclarations].toList
+		var changed = keptAnnotations.size != annotations.size
+
+		val GenTypeMirror result = switch type {
+			GenUnresolvedType: {
+				val args = type.typeArguments.map[withoutAnnotationsApplicableToDeclarations]
+				changed = changed || !args.elementsIdentical(type.typeArguments)
+				new GenUnresolvedType(type.qualifiedName, type.innerClass, args)
+			}
+			GenDeclaredType: {
+				val args = type.typeArguments.map[withoutAnnotationsApplicableToDeclarations]
+				changed = changed || !args.elementsIdentical(type.typeArguments)
+				new GenDeclaredType(type.asElement as TypeElement, args)
+			}
+			GenArrayType: {
+				val component = type.componentType.withoutAnnotationsApplicableToDeclarations
+				changed = changed || component !== type.componentType
+				new GenArrayType(component)
+			}
+			GenWildcardType: {
+				val extendsBound = type.extendsBound?.withoutAnnotationsApplicableToDeclarations
+				val superBound = type.superBound?.withoutAnnotationsApplicableToDeclarations
+				changed = changed || extendsBound !== type.extendsBound || superBound !== type.superBound
+				new GenWildcardType(extendsBound, superBound)
+			}
+			GenPrimitiveType:
+				new GenPrimitiveType(type.kind)
+			default:
+				null
+		}
+		if (result === null || !changed) {
+			return type
+		}
+		result.annotationMirrors = keptAnnotations
+		result
+	}
+
+	private def boolean elementsIdentical(List<? extends TypeMirror> list1, List<? extends TypeMirror> list2) {
+		list1.size == list2.size && (0 ..< list1.size).forall[list1.get(it) === list2.get(it)]
+	}
+
+	/**
+	 * Whether the annotation is applicable to declarations. TYPE_PARAMETER does not count, since type qualifiers usually
+	 * include it (for example, the ones of the Checker Framework). If the annotation type cannot be determined, the
+	 * annotation is considered as type qualifier and kept.
+	 */
+	private def boolean isApplicableToDeclarations(AnnotationMirror annotation) {
+		val target = annotation.annotationType?.asElement?.getAnnotation(Target)
+		target !== null && target.value.exists[it != ElementType.TYPE_USE && it != ElementType.TYPE_PARAMETER]
+	}
+
 	private def boolean containsTypeUseAnnotations(TypeMirror type) {
 		if (type === null) {
 			false

@@ -4,6 +4,17 @@ import java.lang.annotation.Documented;
 
 import javax.lang.model.element.Modifier;
 
+/**
+ * Generates a getter for the field.
+ * <p>
+ * The return type is the type of the field. Type-use annotations of the field type are taken over if they are only
+ * applicable to types (for example, JSpecify's {@code @Nullable}), as for the accessors of records. Type-use
+ * annotations that are also applicable to declarations (for example, Bean Validation's {@code @Valid} in
+ * {@code List<@Valid Child>}) are not taken over: they are metadata of the property and frameworks evaluate them on
+ * the field as well as on the getter. For example, Hibernate Validator would validate the elements twice. To generate
+ * them on the getter nevertheless, write the getter as template method. Declaration annotations of the field are not
+ * taken over either; use {@link #annotations()} for annotations of the getter.
+ */
 @Documented
 public @interface Getter {
 	/**
