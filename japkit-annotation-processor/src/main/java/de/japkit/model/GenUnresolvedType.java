@@ -1,6 +1,10 @@
 package de.japkit.model;
 
+import java.util.Collections;
+import java.util.List;
+
 import javax.lang.model.type.ErrorType;
+import javax.lang.model.type.TypeMirror;
 import javax.lang.model.type.TypeVisitor;
 
 import org.eclipse.xtext.xbase.lib.IterableExtensions;
@@ -18,7 +22,12 @@ public class GenUnresolvedType extends GenDeclaredType implements ErrorType {
 	private boolean innerClass;
 
 	public GenUnresolvedType(final String qualifiedName, final boolean innerClass) {
-		super(null);
+		this(qualifiedName, innerClass, Collections.emptyList());
+	}
+
+	public GenUnresolvedType(final String qualifiedName, final boolean innerClass,
+			final List<? extends TypeMirror> typeArguments) {
+		super(null, typeArguments);
 		this.qualifiedName_ = qualifiedName;
 		int _lastIndexOf = qualifiedName.lastIndexOf(".");
 		int _plus = (_lastIndexOf + 1);

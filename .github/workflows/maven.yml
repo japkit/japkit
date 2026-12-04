@@ -26,9 +26,10 @@ jobs:
         gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
     # Pull requests: build and test only (no secrets needed).
+    # install (instead of verify) provides the processor jars for the ecj step below.
     - name: Build with Maven
       if: github.event_name == 'pull_request'
-      run: mvn -B verify
+      run: mvn -B install
 
     # master: build, test and publish the -SNAPSHOT to the Central snapshot repository
     # (https://central.sonatype.com/repository/maven-snapshots/, kept for 90 days).
@@ -40,3 +41,8 @@ jobs:
         SONATYPE_CENTRAL_TOKEN_PASSWORD: ${{ secrets.SONATYPE_CENTRAL_TOKEN_PASSWORD }}
         MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
       run: mvn -B deploy -Dgpg=true
+
+    # Run the annotation processor within the Eclipse Java Compiler (ecj), as in Eclipse, and run the tests
+    # on the classes generated that way. Only japkit-test is rebuilt; it uses the processor jars installed by the previous step.
+    - name: Build and test japkit-test with Eclipse compiler (ecj)
+      run: mvn -B test -pl japkit-test -P jdt

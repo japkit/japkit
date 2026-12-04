@@ -124,10 +124,23 @@ public abstract class GenTypeElement extends GenParameterizable implements TypeE
 		if ((type != null)) {
 			TypeMirror _asType = type.asElement().asType();
 			final DeclaredType superclassPrototype = ((DeclaredType) _asType);
-			this.superclass = this.resolveTypeArgs(superclassPrototype, typeArgs);
+			this.superclass = withTypeUseAnnotationsOf(type, this.resolveTypeArgs(superclassPrototype, typeArgs));
 		} else {
 			this.superclass = null;
 		}
+	}
+
+	/**
+	 * Type-use annotations taken over from a template (see TypeResolver) are
+	 * kept when the type is rebuilt from its prototype.
+	 */
+	private static DeclaredType withTypeUseAnnotationsOf(final DeclaredType original, final DeclaredType rebuilt) {
+		if (!(original instanceof GenTypeMirror) || original.getAnnotationMirrors().isEmpty()) {
+			return rebuilt;
+		}
+		GenDeclaredType annotated = new GenDeclaredType((TypeElement) rebuilt.asElement(), rebuilt.getTypeArguments());
+		annotated.setAnnotationMirrors(original.getAnnotationMirrors());
+		return annotated;
 	}
 
 	public void setSuperclass(final DeclaredType type) {
@@ -157,7 +170,7 @@ public abstract class GenTypeElement extends GenParameterizable implements TypeE
 	public void addInterface(final DeclaredType type, final TypeMirror... typeArgs) {
 		TypeMirror _asType = type.asElement().asType();
 		final DeclaredType interfacePrototype = ((DeclaredType) _asType);
-		this.interfaces.add(this.resolveTypeArgs(interfacePrototype, typeArgs));
+		this.interfaces.add(withTypeUseAnnotationsOf(type, this.resolveTypeArgs(interfacePrototype, typeArgs)));
 	}
 
 	public void addInterface(final TypeMirror type) {

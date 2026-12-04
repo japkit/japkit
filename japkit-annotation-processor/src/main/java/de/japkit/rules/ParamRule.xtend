@@ -27,7 +27,7 @@ class ParamRule extends AbstractRule implements Function0<List<? extends GenPara
 		scopeRule = createScopeRule(paramAnnotation, template, avPrefix, srcRule)
 		nameRule = createNameExprRule(paramAnnotation, template, avPrefix)
 		annotationMappingRules = createAnnotationMappingRules(paramAnnotation, template, avPrefix)
-		typeRule = createTypeRule(paramAnnotation, template?.asType, avPrefix);
+		typeRule = createTypeRule(paramAnnotation, template?.asType, template, avPrefix);
 	}
 
 	// Nur für Setter-Rule. 1:1 übernommen. TODO Prüfen..

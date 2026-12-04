@@ -63,7 +63,7 @@ class MethodRule extends ExecutableElementRule<GenMethod> {
 	}
 	
 	def createReturnTypeRule() {
-		createTypeRule(metaAnnotation, template?.returnType, "return")
+		createTypeRule(metaAnnotation, template?.returnType, template, "return")
 	}
 
 	protected override createMember(String name) {

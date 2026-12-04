@@ -30,7 +30,10 @@ public abstract class GenParameterizable extends GenElement implements Parameter
 	public DeclaredType getDeclaredType(final DeclaredType prototype, final List<? extends TypeMirror> resolvedTypeArgs) {
 		DeclaredType _xifexpression = null;
 		if ((prototype instanceof GenDeclaredType)) {
-			_xifexpression = new GenDeclaredType((TypeElement) prototype.asElement(), resolvedTypeArgs);
+			GenDeclaredType genDeclaredType = new GenDeclaredType((TypeElement) prototype.asElement(), resolvedTypeArgs);
+			// Keep type-use annotations taken over from the template
+			genDeclaredType.setAnnotationMirrors(prototype.getAnnotationMirrors());
+			_xifexpression = genDeclaredType;
 		} else {
 			Element _asElement_1 = prototype.asElement();
 			_xifexpression = ExtensionRegistry.<TypesExtensions> get(TypesExtensions.class).getDeclaredType(((TypeElement) _asElement_1),
