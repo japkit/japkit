@@ -5,7 +5,7 @@
 # 2. Sets the version, builds, tests, signs and uploads the bundle to central.sonatype.com.
 #    The deployment is NOT published automatically: publish (or drop) it manually on
 #    https://central.sonatype.com/publishing/deployments
-# 3. Commits "Release <version>", tags v<version>, sets the next development version
+# 3. Commits "Release <version>", tags <version> (no "v" prefix, as for earlier releases), sets the next development version
 #    (normal case: last number + 1, e.g. 3.0 -> 3.1-SNAPSHOT; for an explicitly entered other
 #    version the current SNAPSHOT version is kept) and pushes master and the tag.
 #
@@ -56,7 +56,7 @@ jobs:
         CURRENT=$(mvn -B -q org.apache.maven.plugins:maven-help-plugin:3.5.1:evaluate -Dexpression=project.version -DforceStdout)
         RELEASE="${INPUT_VERSION:-${CURRENT%-SNAPSHOT}}"
         if [[ "$RELEASE" == *-SNAPSHOT ]]; then echo "::error::Release version must not be a SNAPSHOT: $RELEASE"; exit 1; fi
-        if git ls-remote --exit-code --tags origin "refs/tags/v$RELEASE" >/dev/null; then echo "::error::Tag v$RELEASE already exists"; exit 1; fi
+        if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE" >/dev/null; then echo "::error::Tag $RELEASE already exists"; exit 1; fi
         LAST="${RELEASE##*.}"
         if [[ "$RELEASE" == "${CURRENT%-SNAPSHOT}" && "$RELEASE" == *.* && "$LAST" =~ ^[0-9]+$ ]]; then
           NEXT="${RELEASE%.*}.$((LAST + 1))-SNAPSHOT"
@@ -81,15 +81,15 @@ jobs:
         git config user.name github-actions
         git config user.email github-actions@github.com
         git commit -am "Release ${{ steps.versions.outputs.release }}"
-        git tag "v${{ steps.versions.outputs.release }}"
+        git tag "${{ steps.versions.outputs.release }}"
         mvn -B -q org.codehaus.mojo:versions-maven-plugin:2.18.0:set -DnewVersion=${{ steps.versions.outputs.next }} -DgenerateBackupPoms=false
         git commit -am "Prepare next development version ${{ steps.versions.outputs.next }}"
-        git push origin HEAD:master "v${{ steps.versions.outputs.release }}"
+        git push origin HEAD:master "${{ steps.versions.outputs.release }}"
 
     - name: Summary
       run: |
         {
           echo "### japkit ${{ steps.versions.outputs.release }} uploaded"
-          echo "- Tag: \`v${{ steps.versions.outputs.release }}\`, master is now \`${{ steps.versions.outputs.next }}\`"
+          echo "- Tag: \`${{ steps.versions.outputs.release }}\`, master is now \`${{ steps.versions.outputs.next }}\`"
           echo "- **Publish it manually:** https://central.sonatype.com/publishing/deployments"
         } >> "$GITHUB_STEP_SUMMARY"
