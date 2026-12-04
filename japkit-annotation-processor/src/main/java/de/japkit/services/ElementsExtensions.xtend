@@ -270,7 +270,7 @@ class ElementsExtensions {
 	 * 
 	 * TODO: Java 8?
 	 * 
-	 * @param type the annotated element
+	 * @param annotatedElement the annotated element
 	 * @param annotationFqn the qualified name of the annotation class
 	 */
 	def AnnotationMirror annotationMirror(Element annotatedElement, CharSequence annotationFqn) {
@@ -283,7 +283,7 @@ class ElementsExtensions {
 	 * 
 	 * TODO: Java 8?
 	 * 
-	 * @param type the annotated element
+	 * @param annotatedElement the annotated element
 	 * @param annotationClass the annotation class
 	 */
 	def AnnotationMirror annotationMirror(Element annotatedElement, Class<? extends Annotation> annotationClass) {

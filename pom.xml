@@ -132,6 +132,9 @@
 				<version>3.12.0</version>
 				<configuration>
 					<failOnError>false</failOnError>
+					<!-- No doclint checks (missing comments etc.) and no progress output, to keep the build log readable -->
+					<doclint>none</doclint>
+					<quiet>true</quiet>
 				</configuration>
 				<executions>
 					<execution>
