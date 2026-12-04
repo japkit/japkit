@@ -6,8 +6,14 @@ japkit
 
 Japkit is an annotation processor that allows to develop Java code generators by using natural templates. Code templates written in Java with some annotations describe what to generate. There is no need to write any imperative code. This makes the code generators short and concise and so eases their maintenance. 
 	
+Requirements
+------------
+
+japkit 3.x requires **JDK 21 or newer** to run the compiler, since it runs as annotation processor within the compiler. The generated code and your project can still target an older release (e.g. `<release>17</release>`). If you have to build with JDK 17, use japkit 2.0.
+See [Installation](https://github.com/japkit/japkit/wiki/Installation) for how to set up the Maven POM.
+
 Huh?
-Okay, an example will help... We will develop a code generator for a simple DTO. The full example can be found [here](https://github.com/stefanocke/japkit-examples/tree/master/japkit-examples-simpledto).
+Okay, an example will help... We will develop a code generator for a simple DTO. The full example can be found [here](https://github.com/japkit/japkit-examples/tree/master/japkit-examples-simpledto).
 
 Consider the following interface:
 
@@ -61,7 +67,7 @@ public class DTOTemplate implements SrcInterface {
  - `SrcType` is a type function similar to `SrcInterface` and means to use the type of the source element
  - The $...$ syntax tells japkit to insert the result of an expression evaluation here. `$name$` really means `#{src.name}`. So the name of a property of the class Person is inserted here.
 
-That's it. Besides some setup in the Maven POM of the project (see [Installation](https://github.com/stefanocke/japkit/wiki/Installation)), nothing more needs to be done.
+That's it. Besides some setup in the Maven POM of the project (see [Installation](https://github.com/japkit/japkit/wiki/Installation)), nothing more needs to be done.
 
 Finally, this is the code that will be generated:
 ```Java
@@ -206,9 +212,9 @@ There is a bunch of other ways to generate more complex method body code in japk
 What next?
 ----------
 
-- There is a more comprehensive step by step tutorial for generating [value objects](https://github.com/stefanocke/japkit-tutorial-valueobject).
-- The [wiki](https://github.com/stefanocke/japkit/wiki) contains more details on how to get started.
+- There is a more comprehensive step by step tutorial for generating [value objects](https://github.com/japkit/japkit-tutorial-valueobject).
+- The [wiki](https://github.com/japkit/japkit/wiki) contains more details on how to get started.
 - The [japkit-test](https://github.com/japkit/japkit/tree/master/japkit-test) project contains detailed examples for most of the features of japkit. They serve as test and as documentation. You can also browse the [javadoc](https://japkit.github.io/japkit-javadoc/overview-summary.html) online.
-- A complex example for generating whole applications like Spring Petclinic can be found in the [examples repository](https://github.com/stefanocke/japkit-examples/tree/master/japkit-examples-roo-petclinic).
+- A complex example for generating whole applications like Spring Petclinic can be found in the [examples repository](https://github.com/japkit/japkit-examples/tree/master/japkit-examples-roo-petclinic).
 
   
