@@ -36,6 +36,16 @@
 
 					</compilerArgs>
 				</configuration>
+				<executions>
+					<!-- The tests only use the classes generated for src/main; no annotation processing needed. -->
+					<execution>
+						<id>default-testCompile</id>
+						<configuration>
+							<proc>none</proc>
+							<compilerArgs combine.self="override" />
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 
 			<plugin>

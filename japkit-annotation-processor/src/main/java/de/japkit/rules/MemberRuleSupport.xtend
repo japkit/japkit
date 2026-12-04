@@ -155,7 +155,7 @@ abstract class MemberRuleSupport<E extends Element, T extends GenElement> extend
 						valueStack.put("genElement", member)
 						dependentMemberRules.forEach [ r |
 							//apply dependent rules. 
-							val elements = r.apply(generatedClass)
+							r.apply(generatedClass)
 							//TODO: only return the primary members or also the dependent ones?
 							//generatedMembers.addAll(elements)
 						

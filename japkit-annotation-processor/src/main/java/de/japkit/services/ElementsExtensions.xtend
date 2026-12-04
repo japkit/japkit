@@ -591,7 +591,7 @@ class ElementsExtensions {
 		} else if (avType.enum) {
 			val ve = av.cast(value, VariableElement)
 						
-			Enum.valueOf(avType as Class<?> as Class<? extends Enum>, ve.simpleName.toString) as T
+			(avType as Class<?>).enumConstants.findFirst[(it as Enum<?>).name == ve.simpleName.toString] as T
 
 		} else if (avType.array) {
 			val arr = Array.newInstance(avType.getComponentType(), (value as List<AnnotationValue>).size)

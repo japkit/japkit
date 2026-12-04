@@ -14,7 +14,6 @@ import de.japkit.services.ExtensionRegistry
 import de.japkit.services.GenerateClassContext
 import de.japkit.services.MessageCollector
 import de.japkit.services.ReportedException
-import de.japkit.rules.RuleException
 import de.japkit.services.TypeElementNotFoundException
 import de.japkit.services.TypesExtensions
 import de.japkit.services.TypesRegistry
@@ -223,11 +222,12 @@ class RuleUtils {
 
 	ScopeRule<Object> SCOPE_WITH_CURRENT_SRC
 
-	def ScopeRule scopeWithCurrentSrc() {
+	// Shared instance for all result types; the type parameter is not used at runtime.
+	def <T> ScopeRule<T> scopeWithCurrentSrc() {
 		if (SCOPE_WITH_CURRENT_SRC === null) {
 			SCOPE_WITH_CURRENT_SRC = createScopeRule(null, null, null)
 		}
-		SCOPE_WITH_CURRENT_SRC
+		SCOPE_WITH_CURRENT_SRC as ScopeRule<?> as ScopeRule<T>
 	}
 
 	def createELVariableRules(AnnotationMirror metaAnnotation, Element metaElement, String avPrefix) {
@@ -283,7 +283,6 @@ class RuleUtils {
 	def replaceExpressionInTemplate(CharSequence template, boolean noSyntaxRestrictions, String lang,
 		boolean autoCamelCase) {
 
-		val vs = ExtensionRegistry.get(ELSupport).valueStack
 		val matcher = expressionInTemplate.matcher(template)
 		val sb = new StringBuffer();
 		while (matcher.find()) {
@@ -377,15 +376,6 @@ class RuleUtils {
 			}
 		]
 		result
-	}
-
-	private def List<GenAnnotationMirror> mapAnnotations(Iterable<? extends AnnotationMappingRule> mappings,
-		List<GenAnnotationMirror> existingAnnotations) {
-
-		val annotations = existingAnnotations
-		mappings.forEach[mapOrCopyAnnotations(annotations)]
-		annotations
-
 	}
 
 	// Transformer to be used when copying annotations from templates. Resolves types and evaluates expressions.

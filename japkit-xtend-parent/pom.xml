@@ -13,26 +13,29 @@
 		<xtend.version>2.45.0</xtend.version>
 	</properties>
 	<build>
+		<pluginManagement>
+			<plugins>
+				<!-- Declared (without version) in the modules containing Xtend code, so that it doesn't run for this pom.
+					 Only main goals: there are no Xtend tests. -->
+				<plugin>
+					<groupId>org.eclipse.xtext</groupId>
+					<artifactId>xtend-maven-plugin</artifactId>
+					<version>${xtend.version}</version>
+					<executions>
+						<execution>
+							<goals>
+								<goal>compile</goal>
+								<goal>xtend-install-debug-info</goal>
+							</goals>
+							<configuration>
+								<writeTraceFiles>false</writeTraceFiles>
+							</configuration>
+						</execution>
+					</executions>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 		<plugins>
-			<plugin>
-				<groupId>org.eclipse.xtend</groupId>
-				<artifactId>xtend-maven-plugin</artifactId>
-				<version>${xtend.version}</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>compile</goal>
-							<goal>testCompile</goal>
-							<goal>xtend-install-debug-info</goal>
-							<goal>xtend-test-install-debug-info</goal>
-						</goals>
-						<configuration>
-							<writeTraceFiles>false</writeTraceFiles>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
 			<plugin>
 				<artifactId>maven-clean-plugin</artifactId>
 				<configuration>

@@ -24,7 +24,7 @@ class CodeRule extends AbstractRule implements IParameterlessFunctionRule<CharSe
 
 	Element template
 	List<DeclaredType> imports
-	ExpressionOrFunctionCallRule<Iterable> iterator
+	ExpressionOrFunctionCallRule<Iterable<?>> iterator
 	String bodyExpr
 	List<CaseRule<String>> bodyCases
 	String lang
@@ -69,7 +69,7 @@ class CodeRule extends AbstractRule implements IParameterlessFunctionRule<CharSe
 		this.errorValue = errorValue;
 
 		// body iterator
-		iterator = new ExpressionOrFunctionCallRule<Iterable>(metaAnnotation, template, Iterable, "iterator", "iteratorLang",
+		iterator = new ExpressionOrFunctionCallRule<Iterable<?>>(metaAnnotation, template, Iterable as Class<?> as Class<Iterable<?>>, "iterator", "iteratorLang",
 			"iteratorFun", avPrefix, null, false, null);
 
 		imports = metaAnnotation?.value("imports", typeof(DeclaredType[]))?.toList ?: emptyList

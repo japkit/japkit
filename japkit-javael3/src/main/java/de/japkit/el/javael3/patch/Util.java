@@ -42,6 +42,7 @@ import jakarta.el.ELException;
 import jakarta.el.ExpressionFactory;
 import jakarta.el.MethodNotFoundException;
 
+@SuppressWarnings("removal") // copied Tomcat code still supports the (deprecated) SecurityManager
 class Util {
 
 	private static final Class<?>[] EMPTY_CLASS_ARRAY = new Class<?>[0];

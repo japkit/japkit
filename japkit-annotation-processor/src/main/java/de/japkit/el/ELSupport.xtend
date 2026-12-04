@@ -8,7 +8,6 @@ import de.japkit.services.ExtensionRegistry
 import de.japkit.services.GenerateClassContext
 import de.japkit.services.MessageCollector
 import de.japkit.services.ReportedException
-import de.japkit.rules.RuleException
 import de.japkit.services.TypeElementNotFoundException
 import de.japkit.services.TypesExtensions
 import java.io.Writer
@@ -30,8 +29,6 @@ class ELSupport {
 	val Map<String, ELProvider> elProviders = newHashMap
 
 	val Map<String, ELProvider> templateProviders = newHashMap
-
-	val ELProvider defaultElProvider
 
 	val defaultLanguage = "JavaEL"
 
@@ -64,7 +61,6 @@ class ELSupport {
 		printDiagnosticMessage['''Init EL-Providers: «sw.elapsed(TimeUnit.MILLISECONDS)»''']
 		sw.stop
 
-		defaultElProvider = elProviders.get(defaultLanguage)
 	}
 
 	def <T> T scope(Object e, (ValueStack)=>T closure) {

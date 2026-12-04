@@ -44,6 +44,7 @@ import jakarta.el.PropertyNotWritableException;
  * 
  * @author stefan
  */
+@SuppressWarnings("removal") // copied Tomcat code still supports the (deprecated) SecurityManager
 public class BeanELResolver extends ELResolver {
 
 	private static final int CACHE_SIZE;

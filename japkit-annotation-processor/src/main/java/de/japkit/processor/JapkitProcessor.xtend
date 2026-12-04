@@ -181,7 +181,7 @@ class JapkitProcessor extends AbstractProcessor {
 		 * Initially the ones that have been deferred by previous rounds. 
 		 * During the round, some of them will be removed and processed. But also new ones might be added.
 		 */
-		val Set<QualifiedNameable> deferredElements = new HashSet(elementsToDeferToNextRoundFqns.map[getTypeElement ?: packageElement].toSet)
+		val Set<QualifiedNameable> deferredElements = new HashSet(elementsToDeferToNextRoundFqns.map[typeElementCache.getTypeElement(it) ?: packageElement].toSet)
 		elementsToDeferToNextRoundFqns.clear
 
 		/**
