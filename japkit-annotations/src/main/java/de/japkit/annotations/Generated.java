@@ -5,7 +5,7 @@ import java.lang.annotation.Documented;
 /**
  * This annotation is used to mark generated classes (or other elements).
  * <p>
- * {@link javax.annotation.Generated} is not sufficient for this purpose, since it has source retention. Thus, it is not available
+ * {@code javax.annotation.Generated} is not sufficient for this purpose, since it has source retention. Thus, it is not available
  * during Eclipse incremental builds, where source level annotations are only available for root type elements of the current 
  * annotation processing round.
  * 

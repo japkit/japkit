@@ -39,7 +39,6 @@ class AnnotationMappingRule extends AbstractRule {
 	 * Adds the annotation mapped by this rule.
 	 * 
 	 * @param annotations the annotations generated so far for the element
-	 * @param srcElement the source element
 	 */
 	def void mapOrCopyAnnotations(List<GenAnnotationMirror> annotations) {
 		inRule[

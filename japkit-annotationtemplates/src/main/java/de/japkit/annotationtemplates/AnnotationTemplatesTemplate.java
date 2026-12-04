@@ -22,7 +22,7 @@ import de.japkit.metaannotations.classselectors.ClassSelector;
 @Clazz()
 public class AnnotationTemplatesTemplate {
 	/**
-	 * This annotation template will generate an annotation of type {@link #{src.qualifiedName}}. 
+	 * This annotation template will generate an annotation of type {@code #{src.qualifiedName}}. 
 	 *
 	 */
 	@de.japkit.metaannotations.InnerClass(src = "#{triggerAnnotation.targetAnnotations}",
@@ -76,7 +76,7 @@ public class AnnotationTemplatesTemplate {
 		public @interface AnnotationTemplateAVMembers {
 			/**
 			 * @return a constant value for annotation value '#{name}'.
-			 * @see #{targetAnnotation.qualifiedName}#value()
+			 * @see #{targetAnnotation.qualifiedName}##{name}()
 			 */
 			@Method
 			SrcSingleValueType[]  $name$() default {};
@@ -86,7 +86,7 @@ public class AnnotationTemplatesTemplate {
 			
 			/**
 			 * @return the annotation template to generate the value of annotation value '#{name}'. 
-			 * 	Can be used as alternative to {@link #{name}()} if the value is not constant.
+			 * 	Can be used as alternative to {@code #{name}()} if the value is not constant.
 			 */
 			@Method(condFun = isAnnotationType.class)
 			AnnotationTemplateType[] $name$_() default {}; 
@@ -122,7 +122,7 @@ public class AnnotationTemplatesTemplate {
 			/**
 			 * 
 			 * @return the expression for the value of annotation value '#{name}'. 
-			 * Can be used as alternative to {@link #{name}()} if the value is not constant.
+			 * Can be used as alternative to {@code #{name}()} if the value is not constant.
 			 */
 			String $name$_expr() default "";
 

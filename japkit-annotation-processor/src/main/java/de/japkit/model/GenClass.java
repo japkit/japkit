@@ -26,7 +26,7 @@ public class GenClass extends GenTypeElement implements TypeElement {
 
 	/**
 	 * @param name the simple name of the class.
-	 * @param the enclosing element for the annotation type. Must be a package
+	 * @param enclosingElement the enclosing element for the annotation type. Must be a package
 	 *            or another TypeElement to generate an inner class.
 	 */
 	public GenClass(final String name, final Element enclosingElement) {

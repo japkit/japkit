@@ -44,6 +44,10 @@
 
 				<configuration>
 					<show>private</show>
+					<!-- Generated classes copy the template comments, whose references only resolve in the template context. -->
+					<sourceFileExcludes>
+						<sourceFileExclude>**/*Gen.java</sourceFileExclude>
+					</sourceFileExcludes>
 					<!-- render custom japkit tags -->
 					<tags>
 						<tag>
