@@ -28,17 +28,6 @@
 		<developerConnection>scm:git:git@github.com:japkit/japkit.git</developerConnection>
 		<url>https://github.com/japkit/japkit</url>
 	</scm>
-	<distributionManagement>
-		<snapshotRepository>
-			<id>ossrh</id>
-			<url>https://oss.sonatype.org/content/repositories/snapshots</url>
-		</snapshotRepository>
-		<repository>
-			<id>ossrh</id>
-			<url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-		</repository>
-	</distributionManagement>
-
 	<issueManagement>
 		<url>https://github.com/japkit/japkit/issues</url>
 	</issueManagement>
@@ -64,6 +53,10 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>21</maven.compiler.release>
+		<!-- false: a release deployment must be published manually on central.sonatype.com -->
+		<central.autoPublish>false</central.autoPublish>
+		<!-- true: only build target/central-publishing/central-bundle.zip, don't upload -->
+		<central.skipUpload>false</central.skipUpload>
 	</properties>
 
 	<dependencyManagement>
@@ -149,17 +142,20 @@
 					</execution>
 				</executions>
 			</plugin>
+			<!-- Publishing to Maven Central via the Central Publisher Portal (replaces OSSRH). 
+				 Releases are uploaded as one bundle for all modules; -SNAPSHOT versions go to the Central snapshot repository.
+				 Credentials: server id "central" in settings.xml (Portal user token). -->
 			<plugin>
-				<groupId>external.atlassian.jgitflow</groupId>
-				<artifactId>jgitflow-maven-plugin</artifactId>
-				<version>1.0-m5.1</version>
+				<groupId>org.sonatype.central</groupId>
+				<artifactId>central-publishing-maven-plugin</artifactId>
+				<version>0.12.0</version>
+				<extensions>true</extensions>
 				<configuration>
-					<flowInitContext>
-						<masterBranchName>releases</masterBranchName>
-						<developBranchName>master</developBranchName>
-					</flowInitContext>
-					<!-- Since we have our own config for sources and javadoc plugin: -->
-					<useReleaseProfile>false</useReleaseProfile>
+					<publishingServerId>central</publishingServerId>
+					<deploymentName>japkit ${project.version}</deploymentName>
+					<autoPublish>${central.autoPublish}</autoPublish>
+					<skipUpload>${central.skipUpload}</skipUpload>
+					<waitUntil>validated</waitUntil>
 				</configuration>
 			</plugin>
 		</plugins>
@@ -196,7 +192,49 @@
 								</goals>
 							</execution>
 						</executions>
-						
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
+		<!-- Maven Central requires -sources.jar and -javadoc.jar for every jar. Modules without
+			 sources (the japkit-all* aggregators) provide src/placeholder-docs/README.md instead,
+			 which is packaged as placeholder for both. -->
+		<profile>
+			<id>placeholder-docs</id>
+			<activation>
+				<file>
+					<exists>${basedir}/src/placeholder-docs/README.md</exists>
+				</file>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<artifactId>maven-jar-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>placeholder-sources</id>
+								<phase>package</phase>
+								<goals>
+									<goal>jar</goal>
+								</goals>
+								<configuration>
+									<classifier>sources</classifier>
+									<classesDirectory>${basedir}/src/placeholder-docs</classesDirectory>
+								</configuration>
+							</execution>
+							<execution>
+								<id>placeholder-javadoc</id>
+								<phase>package</phase>
+								<goals>
+									<goal>jar</goal>
+								</goals>
+								<configuration>
+									<classifier>javadoc</classifier>
+									<classesDirectory>${basedir}/src/placeholder-docs</classesDirectory>
+								</configuration>
+							</execution>
+						</executions>
 					</plugin>
 				</plugins>
 			</build>
