@@ -360,6 +360,22 @@ class RuleUtils {
 		)]?.toList ?: emptyList
 	}
 
+	/**
+	 * Determines the type-use annotations to generate for annotations written on a type in a template (see
+	 * TypeResolver.resolveTemplateType). As for the annotations of template elements (see createAnnotationMappingRules),
+	 * japkit annotations are not copied, annotation values are transformed and annotation templates are applied.
+	 */
+	def List<GenAnnotationMirror> templateTypeAnnotations(List<? extends AnnotationMirror> templateTypeAnnotations) {
+		val annotations = new ArrayList<GenAnnotationMirror>(templateTypeAnnotations.filter [ am |
+			!am.isJapkitAnnotation && !am.hasMetaAnnotation(AnnotationTemplate.name)
+		].map[GenExtensions.copy(it, templateAnnotationValueTransformer)].toList)
+
+		templateTypeAnnotations.filter[hasMetaAnnotation(AnnotationTemplate.name)].forEach [
+			new AnnotationMappingRule(it, null as Element).mapOrCopyAnnotations(annotations)
+		]
+		annotations
+	}
+
 	private def List<AnnotationMappingRule> annotationMappingRulesFromMetaAnnotation(AnnotationMirror metaAnnotation, CharSequence avName) {
 		val result = newArrayList();
 		// To refer to annotation rules from annotation value rules, the annotation rules are collected by id here and 
@@ -430,12 +446,23 @@ class RuleUtils {
 		]
 	}
 
-	def ()=>TypeMirror createTypeRule(AnnotationMirror metaAnnotation, TypeMirror template, String avPrefix) {
-		createTypeRule(metaAnnotation, template, "type", avPrefix, [|currentSrcElement.srcType?.resolveType])
+	/**
+	 * Determines the type of a generated element: an explicit type in the meta annotation, otherwise the type of the
+	 * template element, otherwise the type of the source element.
+	 * 
+	 * @param template the type of the template element (for example, the type of a field or the return type of a method)
+	 * @param templateElement the template element, whose declaration annotations are not taken over into the type
+	 * (see TypeResolver.resolveTemplateType). Null, if they do not apply to the type.
+	 */
+	def ()=>TypeMirror createTypeRule(AnnotationMirror metaAnnotation, TypeMirror template, Element templateElement,
+		String avPrefix) {
+		createTypeRule(metaAnnotation, template, templateElement, "type", avPrefix, [|
+			currentSrcElement.srcType?.resolveType
+		])
 	}
 
-	def ()=>TypeMirror createTypeRule(AnnotationMirror metaAnnotation, TypeMirror template, String avName,
-		String avPrefix, ()=>TypeMirror defaultValue) {
+	def ()=>TypeMirror createTypeRule(AnnotationMirror metaAnnotation, TypeMirror template, Element templateElement,
+		String avName, String avPrefix, ()=>TypeMirror defaultValue) {
 
 		[|
 			try {
@@ -444,7 +471,7 @@ class RuleUtils {
 					type
 				} else {
 					if (template !== null) {
-						template.resolveType ?: getNoType(TypeKind.NONE)
+						template.resolveTemplateType(templateElement) ?: getNoType(TypeKind.NONE)
 					} else
 						defaultValue?.apply
 				}

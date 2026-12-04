@@ -1,6 +1,7 @@
 package de.japkit.services
 
 import de.japkit.model.GenDeclaredType
+import de.japkit.model.GenPrimitiveType
 import de.japkit.model.GenTypeElement
 import de.japkit.model.GenTypeMirror
 import java.math.BigDecimal
@@ -197,8 +198,20 @@ class TypesExtensions /**implements Types*/{
 		if(type.typeArguments.nullOrEmpty) type else new GenDeclaredType(type.asElement as TypeElement)
 	}
 
+	def dispatch TypeMirror erasure(GenPrimitiveType type) {
+		type
+	}
+
 	def dispatch TypeMirror erasure(TypeMirror type) {
 		typeUtils.erasure(type)
+	}
+
+	/**
+	 * GenPrimitiveType only exists to carry type-use annotations (see TypeResolver). The compiler's Types methods do not
+	 * accept foreign TypeMirror implementations. For them, the according primitive type of the compiler is used.
+	 */
+	def private TypeMirror toCompilerType(TypeMirror type) {
+		if(type instanceof GenPrimitiveType) typeUtils.getPrimitiveType(type.kind) else type
 	}
 	
 	def boolean isSameType(TypeMirror t1, TypeMirror t2) {
@@ -223,7 +236,13 @@ class TypesExtensions /**implements Types*/{
 		//From now on, it is assumed the cast of t2 to the same interface as t1 is safe
 		t1.accept(new SimpleTypeVisitor8<Boolean, TypeMirror> {
 			override defaultAction(TypeMirror t1, TypeMirror t2) {
-				typeUtils.isSameType(t1, t2);
+				typeUtils.isSameType(t1.toCompilerType, t2.toCompilerType);
+			}
+
+			override Boolean visitWildcard(WildcardType t1, TypeMirror t2) {
+				// Like Types.isSameType, wildcards are never considered as the same type. GenWildcardType must not be
+				// passed to the compiler (see toCompilerType).
+				if(t1 instanceof GenTypeMirror || t2 instanceof GenTypeMirror) false else typeUtils.isSameType(t1, t2)
 			}
 			
 			override Boolean visitDeclared(DeclaredType t1, TypeMirror t2) {
@@ -404,23 +423,23 @@ class TypesExtensions /**implements Types*/{
 	}
 	
 	def boxedClass(PrimitiveType p) {
-		typeUtils.boxedClass(p)
+		typeUtils.boxedClass(p.toCompilerType as PrimitiveType)
 	}
 	
 	def capture(TypeMirror t) {
-		typeUtils.capture(t)
+		typeUtils.capture(t.toCompilerType)
 	}
 	
 	def contains(TypeMirror t1, TypeMirror t2) {
-		typeUtils.contains(t1, t2)
+		typeUtils.contains(t1.toCompilerType, t2.toCompilerType)
 	}
 	
 	def directSupertypes(TypeMirror t) {
-		typeUtils.directSupertypes(t)
+		typeUtils.directSupertypes(t.toCompilerType)
 	}
 	
 	def getArrayType(TypeMirror componentType) {
-		typeUtils.getArrayType(componentType)
+		typeUtils.getArrayType(componentType.toCompilerType)
 	}
 	
 	def getDeclaredType(TypeElement typeElem, TypeMirror... args) {
@@ -452,7 +471,7 @@ class TypesExtensions /**implements Types*/{
 	}
 	
 	def isAssignable(TypeMirror t1, TypeMirror t2) {
-		typeUtils.isAssignable(t1, t2)
+		typeUtils.isAssignable(t1.toCompilerType, t2.toCompilerType)
 	}
 	
 	def isSubsignature(ExecutableType m1, ExecutableType m2) {

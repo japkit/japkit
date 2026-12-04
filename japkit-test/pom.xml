@@ -12,6 +12,7 @@
 	<properties>
 		<japkit.version>${project.version}</japkit.version>
 		<m2e.apt.activation>jdt_apt</m2e.apt.activation>
+		<ecj.version>3.46.0</ecj.version>
 	</properties>
 
 	<build>
@@ -33,19 +34,12 @@
 						<compilerArg>
 							-AdiagnosticMessages=false
 						</compilerArg>
+						<!-- JDK 21: Type-use annotations of templates read from class files are only visible with this flag (JDK-8225377). Default since JDK 22. -->
+						<compilerArg>-XDaddTypeAnnotationsToSymbol=true</compilerArg>
 
 					</compilerArgs>
 				</configuration>
-				<executions>
-					<!-- The tests only use the classes generated for src/main; no annotation processing needed. -->
-					<execution>
-						<id>default-testCompile</id>
-						<configuration>
-							<proc>none</proc>
-							<compilerArgs combine.self="override" />
-						</configuration>
-					</execution>
-				</executions>
+				<!-- Annotation processing also runs for the test sources. There, templates from src/main are read from class files, as when they come from a jar. -->
 			</plugin>
 
 			<plugin>
@@ -157,10 +151,46 @@
 			<optional>true</optional>
 		</dependency>
 		<dependency>
+			<groupId>com.github.japkit</groupId>
+			<artifactId>japkit-annotationtemplates</artifactId>
+			<version>${japkit.version}</version>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 			<version>3.22.0</version>
 		</dependency>
 	</dependencies>
+
+	<profiles>
+		<!-- Run the annotation processor within the Eclipse Java Compiler (ecj), as in Eclipse. Version can be overridden with -Decj.version=... -->
+		<profile>
+			<id>jdt</id>
+			<build>
+				<plugins>
+					<plugin>
+						<artifactId>maven-compiler-plugin</artifactId>
+						<configuration>
+							<compilerId>eclipse</compilerId>
+						</configuration>
+						<dependencies>
+							<dependency>
+								<groupId>org.codehaus.plexus</groupId>
+								<artifactId>plexus-compiler-eclipse</artifactId>
+								<!-- Must match the plexus-compiler-api version used by maven-compiler-plugin. -->
+								<version>2.17.0</version>
+							</dependency>
+							<dependency>
+								<groupId>org.eclipse.jdt</groupId>
+								<artifactId>ecj</artifactId>
+								<version>${ecj.version}</version>
+							</dependency>
+						</dependencies>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

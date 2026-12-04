@@ -1,5 +1,6 @@
 package de.japkit.processor
 
+import de.japkit.model.GenTypeMirror
 import de.japkit.services.ElementsExtensions
 import de.japkit.services.ExtensionRegistry
 import de.japkit.services.TypesExtensions
@@ -7,6 +8,7 @@ import de.japkit.services.TypesRegistry
 import java.util.Collection
 import java.util.List
 import java.util.Map
+import java.util.Set
 import javax.lang.model.element.AnnotationMirror
 import javax.lang.model.element.AnnotationValue
 import javax.lang.model.element.Element
@@ -219,11 +221,11 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 
 	def codeForInterfaces(TypeElement e) {
 		val keyword = if(e.kind == ElementKind.INTERFACE) "extends " else "implements "
-		'''«FOR i : e.interfaces BEFORE keyword SEPARATOR ', ' AFTER ' '»«i.typeRef»«ENDFOR»'''
+		'''«FOR i : e.interfaces BEFORE keyword SEPARATOR ', ' AFTER ' '»«i.declarationTypeRef»«ENDFOR»'''
 	}
 
 	def codeForSuper(TypeElement e) {
-		'''«IF e.superclass !== null && e.superclass.qualifiedName != "java.lang.Object"»extends «e.superclass.typeRef» «ENDIF»'''
+		'''«IF e.superclass !== null && e.superclass.qualifiedName != "java.lang.Object"»extends «e.superclass.declarationTypeRef» «ENDIF»'''
 	}
 
 	def dispatch CharSequence code(extension VariableElement field) {
@@ -236,7 +238,7 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 		'''
 			«field.docCommentCode»
 			«field.annotationsCode»
-			«field.modifiersCode»«type.typeRef» «simpleName»«IF !constantExpr.nullOrEmpty» = «constantExpr»«ENDIF»;
+			«field.modifiersCode»«type.declarationTypeRef(field)» «simpleName»«IF !constantExpr.nullOrEmpty» = «constantExpr»«ENDIF»;
 		'''
 
 	}
@@ -287,12 +289,12 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 		'''
 			«e.docCommentCode»
 			«e.annotationsCode»
-			«e.modifiersCode»«e.typeParamsCode»«returnType.typeRef» «simpleName»«e.codeForParameters»«e.codeForThrows»«body»
+			«e.modifiersCode»«e.typeParamsCode»«returnType.declarationTypeRef(e)» «simpleName»«e.codeForParameters»«e.codeForThrows»«body»
 		'''
 	}
 
 	def codeForThrows(ExecutableElement e) {
-		'''«FOR ex : e.thrownTypes BEFORE ' throws ' SEPARATOR ', ' AFTER ' '»«ex.typeRef»«ENDFOR»'''
+		'''«FOR ex : e.thrownTypes BEFORE ' throws ' SEPARATOR ', ' AFTER ' '»«ex.declarationTypeRef»«ENDFOR»'''
 	}
 
 	def dispatch codeForBody(de.japkit.model.GenExecutableElement e) {
@@ -320,34 +322,62 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 	}
 
 	def codeForParameter(extension VariableElement p) {
-		'''«p.annotationsCodeInline»«p.modifiersCode»«asType.typeRef» «simpleName»'''
+		'''«p.annotationsCodeInline»«p.modifiersCode»«asType.declarationTypeRef(p)» «simpleName»'''
 	}
 
 	def dispatch CharSequence code(Element element) {
 		unknownElement(element);
 	}
 
+	/**
+	 * Type reference for use in code. Type-use annotations are not rendered here, since they are not allowed
+	 * in all code positions (for example, static member access).
+	 */
 	override typeRef(TypeMirror type) {
-		if (type == null)
+		typeRef(type, false, emptySet)
+	}
+
+	/**
+	 * Type reference for declarations, including type-use annotations.
+	 */
+	def private declarationTypeRef(TypeMirror type) {
+		typeRef(type, true, emptySet)
+	}
+
+	/**
+	 * Type reference for the type of a field, method or parameter, including type-use annotations.
+	 * An annotation on the declaration applies to the leftmost type position as well. Thus, it is not repeated there.
+	 * TypeResolver.resolveTemplateType already omits the declaration annotations of template elements. This is the
+	 * safety net for other cases, for example, if an annotation mapping adds an annotation to the element that is also
+	 * on its type.
+	 */
+	def private declarationTypeRef(TypeMirror type, Element declaringElement) {
+		typeRef(type, true, declaringElement.annotationMirrors.map[annotationType.qualifiedName.toString].toSet)
+	}
+
+	def private CharSequence typeRef(TypeMirror type, boolean withTypeAnnotations,
+		Set<String> annotationsToOmitAtLeftmostPosition) {
+		if (type === null)
 			// for null use "Object". Method return types won't be null, but NoType.VOID
 			"Object"
 		else
-			type.accept(new SimpleTypeVisitor8<CharSequence, Void>() {
+			type.accept(new SimpleTypeVisitor8<CharSequence, Boolean>() {
 
-				override defaultAction(TypeMirror type, Void p) {
+				override defaultAction(TypeMirror type, Boolean leftmost) {
 					'''/* Unsuported type: «type.toString» */ Object'''
 				}
-				
-				override CharSequence visitPrimitive(PrimitiveType type, Void p) {
-					type.kind.toString.toLowerCase
+
+				override CharSequence visitPrimitive(PrimitiveType type, Boolean leftmost) {
+					val annotations = typeAnnotationsCode(type, withTypeAnnotations, leftmost,
+						annotationsToOmitAtLeftmostPosition)
+					'''«IF !annotations.empty»«annotations» «ENDIF»«type.kind.toString.toLowerCase»'''
 				}
-				
-				override CharSequence visitNoType(NoType type, Void p) {
+
+				override CharSequence visitNoType(NoType type, Boolean leftmost) {
 					type.kind.toString.toLowerCase
 				}
 
-				override CharSequence visitDeclared(DeclaredType type, Void p) {
-
+				override CharSequence visitDeclared(DeclaredType type, Boolean leftmost) {
 					val rawType = if (type.erasure.isError) {
 							// The type itself is an error type
 							val simpleName = type.erasure.simpleNameForErrorType
@@ -362,30 +392,49 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 
 							importIfPossibleAndGetNameForCode(te, te.simpleName.toString, te.qualifiedName.toString)
 						}
-					val result = '''«rawType»«FOR a : type.typeArguments BEFORE '<' SEPARATOR ', ' AFTER '>'»«a.typeRef»«ENDFOR»''' // TODO: ? extends ... usw
-					// messager.printMessage(Kind.NOTE, '''Resolved «type.class»  «type» with type args «type.typeArguments.map['''«class» "«it»"'''].join(',')» to «result»''')
-					result
-				}
-				
-				override CharSequence visitError(ErrorType type, Void p) {
-					visitDeclared(type, p)
+					val annotations = typeAnnotationsCode(type, withTypeAnnotations, leftmost,
+						annotationsToOmitAtLeftmostPosition)
+					// In a qualified name, type-use annotations must be placed directly before the simple name.
+					val annotatedRawType = if (annotations.empty) {
+							rawType
+						} else {
+							val name = rawType.toString
+							val simpleNameStart = name.lastIndexOf('.') + 1
+							'''«name.substring(0, simpleNameStart)»«annotations» «name.substring(simpleNameStart)»'''
+						}
+					'''«annotatedRawType»«FOR a : type.typeArguments BEFORE '<' SEPARATOR ', ' AFTER '>'»«a.accept(this, false)»«ENDFOR»'''
 				}
 
-				override CharSequence visitWildcard(WildcardType type, Void p) {
+				override CharSequence visitError(ErrorType type, Boolean leftmost) {
+					visitDeclared(type, leftmost)
+				}
+
+				override CharSequence visitWildcard(WildcardType type, Boolean leftmost) {
+					val annotations = typeAnnotationsCode(type, withTypeAnnotations, false, emptySet)
+					val wildcard = '''«IF !annotations.empty»«annotations» «ENDIF»?'''
 					if (type.extendsBound !== null) {
-						'''? extends «typeRef(type.extendsBound)»'''
+						'''«wildcard» extends «type.extendsBound.accept(this, false)»'''
 					} else if (type.superBound !== null) {
-						'''? super «typeRef(type.superBound)»'''
+						'''«wildcard» super «type.superBound.accept(this, false)»'''
 					} else {
-						'?'
+						wildcard
 					}
 				}
 
-				override CharSequence visitArray(ArrayType type, Void p) {
-					'''«type.componentType.typeRef» []'''
+				override CharSequence visitArray(ArrayType type, Boolean leftmost) {
+					// In "String @A [] @B []", @A belongs to the outermost array type. Thus, the dimensions are rendered
+					// from outside to inside after the element type.
+					val dimensionAnnotations = newArrayList
+					var TypeMirror elementType = type
+					while (elementType instanceof ArrayType) {
+						dimensionAnnotations.add(
+							typeAnnotationsCode(elementType, withTypeAnnotations, false, emptySet))
+						elementType = elementType.componentType
+					}
+					'''«elementType.accept(this, leftmost)»«FOR annotations : dimensionAnnotations» «IF !annotations.empty»«annotations» «ENDIF»[]«ENDFOR»'''
 				}
 
-			}, null);
+			}, true);
 	}
 
 	override staticTypeRef(TypeMirror type) {
@@ -436,6 +485,20 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 
 	def private annotationsCodeInline(Element element) {
 		'''«FOR a : element.annotationMirrors SEPARATOR ' ' AFTER ' '»«a.annotationCode»«ENDFOR»'''
+	}
+
+	/**
+	 * Only type-use annotations of Gen* types are rendered. Those have been taken over explicitly from templates
+	 * (see the rules in TypeResolver). Annotations of types from the compiler (for example, from source elements) are omitted.
+	 */
+	def private String typeAnnotationsCode(TypeMirror type, boolean withTypeAnnotations, boolean leftmost,
+		Set<String> annotationsToOmitAtLeftmostPosition) {
+		if (!withTypeAnnotations || !(type instanceof GenTypeMirror)) {
+			return ""
+		}
+		type.annotationMirrors.filter [
+			!leftmost || !annotationsToOmitAtLeftmostPosition.contains(annotationType.qualifiedName.toString)
+		].map[annotationCode.toString].join(' ')
 	}
 
 	def CharSequence annotationCode(AnnotationMirror a) {
@@ -535,7 +598,7 @@ class JavaEmitter implements de.japkit.model.EmitterContext {
 
 	def boundsCode(TypeParameterElement tpe) {
 		val bounds = tpe.bounds.filter[it.qualifiedName != 'java.lang.Object']
-		'''«FOR b : bounds BEFORE ' extends ' SEPARATOR ' & '»«b.typeRef»«ENDFOR»'''
+		'''«FOR b : bounds BEFORE ' extends ' SEPARATOR ' & '»«b.declarationTypeRef»«ENDFOR»'''
 	}
 
 	def private unknownElement(Element element) {

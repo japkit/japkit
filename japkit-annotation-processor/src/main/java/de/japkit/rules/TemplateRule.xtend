@@ -159,8 +159,9 @@ class TemplateRule extends AbstractRule implements Function1<GenTypeElement, Lis
 	}
 
 	def private addInterfaces(GenTypeElement generatedClass) {
+		// Annotations of the template class do not apply to its interfaces.
 		templateClass.interfaces
-			.map[it.resolveType]
+			.map[it.resolveTemplateType(null)]
 			.filter[!isVoid]
 			.forEach [
 				generatedClass.addInterface(it) //TODO: Check , if interface already exists? 
