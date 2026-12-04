@@ -19,8 +19,24 @@ jobs:
         java-version: 21
         distribution: 'temurin'
         cache: maven
+        server-id: central                                # publishingServerId in pom.xml
+        server-username: SONATYPE_CENTRAL_TOKEN_USERNAME  # env variable names, see deploy step
+        server-password: SONATYPE_CENTRAL_TOKEN_PASSWORD
+        gpg-private-key: ${{ github.event_name == 'push' && secrets.MAVEN_GPG_PRIVATE_KEY || '' }}
+        gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
-    # Snapshot deployment to OSSRH was removed: OSSRH has been shut down.
-    # Publishing to Maven Central (Central Portal) will be set up together with the new release process.
+    # Pull requests: build and test only (no secrets needed).
     - name: Build with Maven
-      run: mvn -B verify --file pom.xml
+      if: github.event_name == 'pull_request'
+      run: mvn -B verify
+
+    # master: build, test and publish the -SNAPSHOT to the Central snapshot repository
+    # (https://central.sonatype.com/repository/maven-snapshots/, kept for 90 days).
+    # Snapshots are signed as well, which also checks the GPG setup used for releases.
+    - name: Build with Maven and deploy snapshot to Maven Central
+      if: github.event_name == 'push'
+      env:
+        SONATYPE_CENTRAL_TOKEN_USERNAME: ${{ secrets.SONATYPE_CENTRAL_TOKEN_USERNAME }}
+        SONATYPE_CENTRAL_TOKEN_PASSWORD: ${{ secrets.SONATYPE_CENTRAL_TOKEN_PASSWORD }}
+        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+      run: mvn -B deploy -Dgpg=true
