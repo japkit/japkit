@@ -1,47 +1,95 @@
-# Manual job that releases japkit and deploys to OSSHR
+# Manual release of japkit to Maven Central (Central Publisher Portal).
+#
+# Start it in GitHub under Actions -> Release -> Run workflow (on master).
+# 1. Release version = input, or the current POM version without -SNAPSHOT (3.0-SNAPSHOT -> 3.0).
+# 2. Sets the version, builds, tests, signs and uploads the bundle to central.sonatype.com.
+#    The deployment is NOT published automatically: publish (or drop) it manually on
+#    https://central.sonatype.com/publishing/deployments
+# 3. Commits "Release <version>", tags v<version>, sets the next development version
+#    (normal case: last number + 1, e.g. 3.0 -> 3.1-SNAPSHOT; for an explicitly entered other
+#    version the current SNAPSHOT version is kept) and pushes master and the tag.
+#
+# A new major/minor version is not part of this workflow: change the SNAPSHOT version on master
+# (mvn versions:set -DnewVersion=4.0-SNAPSHOT) and the next release picks it up.
 
 name: Release
 
-# Controls when the workflow will run
 on:
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version. Leave empty to use the POM version without -SNAPSHOT.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
 
 jobs:
-  build:
-
+  release:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        java-version: [17]
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
       with:
-        fetch-depth: 0
-    - name: Set up JDK
-      uses: actions/setup-java@v2
-      with:
-        java-version: ${{ matrix.java-version }}
+        java-version: 21
         distribution: 'temurin'
         cache: maven
-        server-id: ossrh # Value of the distributionManagement/repository/id field of the pom.xml
-        server-username: OSSRH_USERNAME # env variable for username in deploy
-        server-password: OSSRH_TOKEN # env variable for token in deploy
-        gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }} # Value of the GPG private key to import
-        gpg-passphrase: MAVEN_GPG_PASSPHRASE # env variable for GPG private key passphrase
+        server-id: central                                # publishingServerId in pom.xml
+        server-username: SONATYPE_CENTRAL_TOKEN_USERNAME  # env variable names, see below
+        server-password: SONATYPE_CENTRAL_TOKEN_PASSWORD
+        gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+        gpg-passphrase: MAVEN_GPG_PASSPHRASE
 
-    - name: Release with Maven gitflow plugin and deploy to Sonatype OSSRH
-      # git according to https://github.com/actions/checkout#push-a-commit-using-the-built-in-token 
-      run:  |
+    - name: Determine versions
+      id: versions
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        CURRENT=$(mvn -B -q org.apache.maven.plugins:maven-help-plugin:3.5.1:evaluate -Dexpression=project.version -DforceStdout)
+        RELEASE="${INPUT_VERSION:-${CURRENT%-SNAPSHOT}}"
+        if [[ "$RELEASE" == *-SNAPSHOT ]]; then echo "::error::Release version must not be a SNAPSHOT: $RELEASE"; exit 1; fi
+        if git ls-remote --exit-code --tags origin "refs/tags/v$RELEASE" >/dev/null; then echo "::error::Tag v$RELEASE already exists"; exit 1; fi
+        LAST="${RELEASE##*.}"
+        if [[ "$RELEASE" == "${CURRENT%-SNAPSHOT}" && "$RELEASE" == *.* && "$LAST" =~ ^[0-9]+$ ]]; then
+          NEXT="${RELEASE%.*}.$((LAST + 1))-SNAPSHOT"
+        else
+          NEXT="$CURRENT"   # explicit other version (e.g. 3.0.1, 3.1-RC1): keep the current development version
+        fi
+        echo "Current: $CURRENT, release: $RELEASE, next: $NEXT"
+        echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+        echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+
+    - name: Build, sign and upload to Maven Central
+      env:
+        SONATYPE_CENTRAL_TOKEN_USERNAME: ${{ secrets.SONATYPE_CENTRAL_TOKEN_USERNAME }}
+        SONATYPE_CENTRAL_TOKEN_PASSWORD: ${{ secrets.SONATYPE_CENTRAL_TOKEN_PASSWORD }}
+        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+      run: |
+        mvn -B -q org.codehaus.mojo:versions-maven-plugin:2.18.0:set -DnewVersion=${{ steps.versions.outputs.release }} -DgenerateBackupPoms=false
+        mvn -B deploy -Dgpg=true
+
+    - name: Tag release and set next development version
+      run: |
         git config user.name github-actions
         git config user.email github-actions@github.com
-        mvn -B jgitflow:release-start jgitflow:release-finish -DnoDeploy=false -Dgpg=true --file pom.xml
-        git push origin releases
-        git push origin --tags
-        git push origin master
-      if: github.ref == 'refs/heads/master'
-      env:
-        OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
-        OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
-        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        git commit -am "Release ${{ steps.versions.outputs.release }}"
+        git tag "v${{ steps.versions.outputs.release }}"
+        mvn -B -q org.codehaus.mojo:versions-maven-plugin:2.18.0:set -DnewVersion=${{ steps.versions.outputs.next }} -DgenerateBackupPoms=false
+        git commit -am "Prepare next development version ${{ steps.versions.outputs.next }}"
+        git push origin HEAD:master "v${{ steps.versions.outputs.release }}"
+
+    - name: Summary
+      run: |
+        {
+          echo "### japkit ${{ steps.versions.outputs.release }} uploaded"
+          echo "- Tag: \`v${{ steps.versions.outputs.release }}\`, master is now \`${{ steps.versions.outputs.next }}\`"
+          echo "- **Publish it manually:** https://central.sonatype.com/publishing/deployments"
+        } >> "$GITHUB_STEP_SUMMARY"
