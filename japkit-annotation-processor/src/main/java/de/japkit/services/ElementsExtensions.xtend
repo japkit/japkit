@@ -591,7 +591,12 @@ class ElementsExtensions {
 		} else if (avType.enum) {
 			val ve = av.cast(value, VariableElement)
 						
-			(avType as Class<?>).enumConstants.findFirst[(it as Enum<?>).name == ve.simpleName.toString] as T
+			val constant = (avType as Class<?>).enumConstants.findFirst[(it as Enum<?>).name == ve.simpleName.toString]
+			if (constant === null) {
+				// same behavior as Enum.valueOf
+				throw new IllegalArgumentException('''No enum constant «avType.canonicalName».«ve.simpleName»''')
+			}
+			constant as T
 
 		} else if (avType.array) {
 			val arr = Array.newInstance(avType.getComponentType(), (value as List<AnnotationValue>).size)
