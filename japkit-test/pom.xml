@@ -34,19 +34,12 @@
 						<compilerArg>
 							-AdiagnosticMessages=false
 						</compilerArg>
+						<!-- JDK 21: Type-use annotations of templates read from class files are only visible with this flag (JDK-8225377). Default since JDK 22. -->
+						<compilerArg>-XDaddTypeAnnotationsToSymbol=true</compilerArg>
 
 					</compilerArgs>
 				</configuration>
-				<executions>
-					<!-- The tests only use the classes generated for src/main; no annotation processing needed. -->
-					<execution>
-						<id>default-testCompile</id>
-						<configuration>
-							<proc>none</proc>
-							<compilerArgs combine.self="override" />
-						</configuration>
-					</execution>
-				</executions>
+				<!-- Annotation processing also runs for the test sources. There, templates from src/main are read from class files, as when they come from a jar. -->
 			</plugin>
 
 			<plugin>
