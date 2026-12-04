@@ -11,6 +11,10 @@
 	<description>Include this dependency to use Grovy expressions in your code
 		templates.</description>
 
+	<properties>
+		<jackson.version>2.22.4</jackson.version>
+	</properties>
+
 	<build>
 		<plugins>
 
@@ -72,6 +76,25 @@
 			<artifactId>groovy-all</artifactId>
 			<version>5.1.4</version>
 			<type>pom</type>
+		</dependency>
+		<!-- groovy-all 5.1.4 pulls Jackson 2.22.2 (via groovy-yaml), which has known vulnerabilities
+			 (GHSA-7hhh-6rmp-j9qf, GHSA-p6pp-m3f8-5c89, GHSA-cxp5-3px4-pw24, GHSA-wv8q-qhhj-9h54).
+			 Declared directly (not via dependencyManagement) so that the fixed version also wins for users.
+			 Remove when groovy-all ships Jackson >= 2.22.3. -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-core</artifactId>
+			<version>${jackson.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>${jackson.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-yaml</artifactId>
+			<version>${jackson.version}</version>
 		</dependency>
 	</dependencies>
 
