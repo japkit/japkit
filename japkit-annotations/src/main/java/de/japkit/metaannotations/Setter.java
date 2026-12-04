@@ -4,6 +4,16 @@ import java.lang.annotation.Documented;
 
 import javax.lang.model.element.Modifier;
 
+/**
+ * Generates a setter for the field.
+ * <p>
+ * The parameter type is the type of the field. Type-use annotations of the field type are taken over if they are only
+ * applicable to types (for example, JSpecify's {@code @Nullable}), as for the accessors of records. Type-use
+ * annotations that are also applicable to declarations (for example, Bean Validation's {@code @Valid} in
+ * {@code List<@Valid Child>}) are not taken over: they are metadata of the property, which is already annotated at
+ * the field. To generate them on the setter nevertheless, write the setter as template method. Declaration
+ * annotations of the field are not taken over either; use {@link #annotations()} for annotations of the setter.
+ */
 @Documented
 public @interface Setter {
 	/**

@@ -173,6 +173,25 @@ class TypeUseTest {
 	}
 
 	@Test
+	void doesNotTakeOverAnnotationsApplicableToDeclarationsIntoAccessors() throws NoSuchMethodException, NoSuchFieldException {
+		AnnotatedType fieldElement = firstTypeArgument("propertyMetadataWithAccessors");
+		assertNotNull(fieldElement.getAnnotation(TypeUseMarker.class));
+		assertNotNull(fieldElement.getAnnotation(DeclarationAndTypeUseMarker.class));
+
+		Method getter = TypeUseExampleGen.class.getDeclaredMethod("getPropertyMetadataWithAccessors");
+		AnnotatedType getterElement = assertInstanceOf(AnnotatedParameterizedType.class, getter.getAnnotatedReturnType())
+				.getAnnotatedActualTypeArguments()[0];
+		assertNotNull(getterElement.getAnnotation(TypeUseMarker.class));
+		assertNull(getterElement.getAnnotation(DeclarationAndTypeUseMarker.class));
+
+		Method setter = TypeUseExampleGen.class.getDeclaredMethod("setPropertyMetadataWithAccessors", List.class);
+		AnnotatedType setterElement = assertInstanceOf(AnnotatedParameterizedType.class,
+				setter.getAnnotatedParameterTypes()[0]).getAnnotatedActualTypeArguments()[0];
+		assertNotNull(setterElement.getAnnotation(TypeUseMarker.class));
+		assertNull(setterElement.getAnnotation(DeclarationAndTypeUseMarker.class));
+	}
+
+	@Test
 	void doesNotTakeOverDeclarationAnnotationsOfFieldIntoAccessors()
 			throws NoSuchFieldException, NoSuchMethodException {
 		assertNotNull(TypeUseExampleGen.class.getDeclaredField("declarationAnnotatedWithAccessors")
