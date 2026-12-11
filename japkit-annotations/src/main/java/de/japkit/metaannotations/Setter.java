@@ -4,6 +4,15 @@ import java.lang.annotation.Documented;
 
 import javax.lang.model.element.Modifier;
 
+/**
+ * Generates a setter for the field.
+ * <p>
+ * The parameter type is the type of the field, including its type-use annotations. Annotation templates on types in
+ * the template can restrict an annotation to the types of some kinds of declarations. For example,
+ * {@code List<@Valid_(_inTypesOf = ElementType.FIELD) SrcType>} generates {@code @Valid} in the type of the field, but
+ * not in the parameter type of the setter. Declaration annotations of the field are not taken over; use
+ * {@link #annotations()} for annotations of the setter.
+ */
 @Documented
 public @interface Setter {
 	/**

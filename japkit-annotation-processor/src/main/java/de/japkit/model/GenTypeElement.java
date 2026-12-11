@@ -124,7 +124,7 @@ public abstract class GenTypeElement extends GenParameterizable implements TypeE
 		if ((type != null)) {
 			TypeMirror _asType = type.asElement().asType();
 			final DeclaredType superclassPrototype = ((DeclaredType) _asType);
-			this.superclass = withTypeUseAnnotationsOf(type, this.resolveTypeArgs(superclassPrototype, typeArgs));
+			this.setSuperclass((TypeMirror) withTypeUseAnnotationsOf(type, this.resolveTypeArgs(superclassPrototype, typeArgs)));
 		} else {
 			this.superclass = null;
 		}
@@ -170,7 +170,8 @@ public abstract class GenTypeElement extends GenParameterizable implements TypeE
 	public void addInterface(final DeclaredType type, final TypeMirror... typeArgs) {
 		TypeMirror _asType = type.asElement().asType();
 		final DeclaredType interfacePrototype = ((DeclaredType) _asType);
-		this.interfaces.add(withTypeUseAnnotationsOf(type, this.resolveTypeArgs(interfacePrototype, typeArgs)));
+		this.interfaces.add(TypeUseAnnotations.withoutCompilerAnnotations(
+				withTypeUseAnnotationsOf(type, this.resolveTypeArgs(interfacePrototype, typeArgs))));
 	}
 
 	public void addInterface(final TypeMirror type) {
@@ -398,7 +399,7 @@ public abstract class GenTypeElement extends GenParameterizable implements TypeE
 	}
 
 	public void setSuperclass(final TypeMirror superclass) {
-		this.superclass = superclass;
+		this.superclass = TypeUseAnnotations.withoutCompilerAnnotations(superclass);
 	}
 
 	@Pure

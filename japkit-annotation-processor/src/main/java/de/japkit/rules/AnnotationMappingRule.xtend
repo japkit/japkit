@@ -10,6 +10,7 @@ import de.japkit.services.GenerateClassContext
 import de.japkit.services.ReportedException
 import de.japkit.rules.RuleException
 import de.japkit.services.TypeElementNotFoundException
+import java.lang.annotation.ElementType
 import java.util.List
 import java.util.Map
 import java.util.Set
@@ -35,6 +36,13 @@ class AnnotationMappingRule extends AbstractRule {
 	boolean setShadowOnTriggerAnnotations
 	((Object)=>Object)=>Iterable<Object> scopeRule
 
+	/** For annotation templates used on types: see GenAnnotationMirror.inTypesOf. */
+	Set<ElementType> inTypesOf
+	/** An error concerning _inTypesOf. Reported when the rule is applied. */
+	String inTypesOfError
+
+	static val IN_TYPES_OF_VALUES = #{ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER, ElementType.TYPE}
+
 	/**
 	 * Adds the annotation mapped by this rule.
 	 * 
@@ -43,6 +51,10 @@ class AnnotationMappingRule extends AbstractRule {
 	def void mapOrCopyAnnotations(List<GenAnnotationMirror> annotations) {
 		inRule[
 			try {
+				if (inTypesOfError !== null) {
+					reportRuleError(inTypesOfError, "_inTypesOf")
+					return null
+				}
 				if (!activationRule.apply) {
 					return null
 				}
@@ -155,6 +167,9 @@ class AnnotationMappingRule extends AbstractRule {
 		valueStack.put("targetAnnotation", anno)
 
 		anno => [
+			if (!inTypesOf.empty) {
+				setInTypesOf(inTypesOf)
+			}
 			valueMappings.forEach [ vm |
 					setValue(vm.name, [ avType |
 						vm.mapAnnotationValue(anno, avType)
@@ -181,10 +196,19 @@ class AnnotationMappingRule extends AbstractRule {
 		copyAnnotationsFromPackages = am.value("copyAnnotationsFromPackages", typeof(String[]))
 		
 		//TODO: Wann ist das relevant? nur für copyAnnotations?
-		setShadowOnTriggerAnnotations = am.value("setShadowOnTriggerAnnotations", Boolean)		
+		setShadowOnTriggerAnnotations = am.value("setShadowOnTriggerAnnotations", Boolean)
+		inTypesOf = emptySet
+		inTypesOfError = null
 	}
 	
 	new(AnnotationMirror annotationTemplate, Element templateElement){
+		this(annotationTemplate, templateElement, false)
+	}
+
+	/**
+	 * @param onType whether the annotation template is used on a type in the template (type-use annotation)
+	 */
+	new(AnnotationMirror annotationTemplate, Element templateElement, boolean onType){
 		super(annotationTemplate, templateElement)
 		id = null;
 		setShadowOnTriggerAnnotations = false;
@@ -203,6 +227,15 @@ class AnnotationMappingRule extends AbstractRule {
 		//TODO: Das sollte nicht Teil der AMR sein, denn diese bezieht sich immer auf genau einen Annotation-Typ
 		copyAnnotationsFqns = emptySet
 		copyAnnotationsFromPackages = emptyList
+
+		inTypesOf = annotationTemplate.value("_inTypesOf", typeof(ElementType[]))?.toSet ?: emptySet
+		inTypesOfError = if (inTypesOf.empty) {
+				null
+			} else if (!onType) {
+				'''_inTypesOf only applies if the annotation template is used on a type in the template (for example, on a type argument), but not on a declaration.'''
+			} else if (!IN_TYPES_OF_VALUES.containsAll(inTypesOf)) {
+				'''_inTypesOf only supports FIELD, METHOD, PARAMETER and TYPE, but not «inTypesOf.filter[!IN_TYPES_OF_VALUES.contains(it)].join(', ')».'''
+			}
 	}	
 	
 

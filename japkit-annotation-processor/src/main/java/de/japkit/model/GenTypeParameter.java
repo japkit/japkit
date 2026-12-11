@@ -33,7 +33,7 @@ public class GenTypeParameter extends GenElement implements TypeParameterElement
 	 */
 	public GenTypeParameter(final TypeParameterElement original, final Element genericEl) {
 		this(original.getSimpleName());
-		this.bounds.addAll(original.getBounds());
+		original.getBounds().forEach(this::addBound);
 		this.genericElement = genericEl;
 		this.typeVariable = original.asType();
 	}
@@ -49,7 +49,7 @@ public class GenTypeParameter extends GenElement implements TypeParameterElement
 	}
 
 	public void addBound(final TypeMirror aBound_) {
-		this.bounds.add(aBound_);
+		this.bounds.add(TypeUseAnnotations.withoutCompilerAnnotations(aBound_));
 	}
 
 	public void removeBound(final TypeMirror aBound_) {

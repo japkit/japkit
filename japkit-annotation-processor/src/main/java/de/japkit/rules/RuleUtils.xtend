@@ -371,7 +371,7 @@ class RuleUtils {
 		].map[GenExtensions.copy(it, templateAnnotationValueTransformer)].toList)
 
 		templateTypeAnnotations.filter[hasMetaAnnotation(AnnotationTemplate.name)].forEach [
-			new AnnotationMappingRule(it, null as Element).mapOrCopyAnnotations(annotations)
+			new AnnotationMappingRule(it, null as Element, true).mapOrCopyAnnotations(annotations)
 		]
 		annotations
 	}
