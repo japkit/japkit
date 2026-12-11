@@ -127,18 +127,11 @@ public class TypeUseTemplate extends @TypeUseMarker TypeUseBase implements @Type
 
 	/**
 	 * Getters and setters get the type of the field including its type-use annotations (also if they are on the
-	 * outermost type).
+	 * outermost type). If an annotation shall only be on the field, write the accessor as template method with its own
+	 * type instead.
 	 */
 	@Field(getter = @Getter, setter = @Setter)
 	private @TypeUseMarker List<@TypeUseMarker String> withAccessors;
-
-	/**
-	 * Type-use annotations that are also applicable to declarations (like Bean Validation's Valid) are rather metadata of
-	 * the property than of the type. Frameworks evaluate them on the field and on the getter. Thus, they are not taken
-	 * over into the types of getters and setters. Here, the getter returns {@code List<@TypeUseMarker String>}.
-	 */
-	@Field(getter = @Getter, setter = @Setter)
-	private List<@TypeUseMarker @DeclarationAndTypeUseMarker String> propertyMetadataWithAccessors;
 
 	/**
 	 * An annotation on a field declaration that is applicable to types, too (like Bean Validation's NotNull), belongs to

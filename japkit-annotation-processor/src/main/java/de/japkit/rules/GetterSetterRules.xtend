@@ -5,7 +5,6 @@ import de.japkit.services.ExtensionRegistry
 import de.japkit.services.GenerateClassContext
 import javax.lang.model.element.AnnotationMirror
 import javax.lang.model.element.VariableElement
-import javax.lang.model.type.TypeMirror
 
 import static de.japkit.rules.CodeFragmentRules.*
 
@@ -17,7 +16,6 @@ class GetterSetterRules {
 	val transient extension ElementsExtensions  = ExtensionRegistry.get(ElementsExtensions)
 	val transient extension RuleUtils = ExtensionRegistry.get(RuleUtils)
 	val transient extension GenerateClassContext = ExtensionRegistry.get(GenerateClassContext)
-	val transient extension TypeResolver = ExtensionRegistry.get(TypeResolver)
 	
 	def MethodRule createGetterRuleFromGetterAV(AnnotationMirror metaAnnotation, VariableElement template) {
 		metaAnnotation?.value("getter", AnnotationMirror)?.createGetterRule(template, null)
@@ -32,9 +30,7 @@ class GetterSetterRules {
 		val fluent =  metaAnnotation.value("fluent", boolean);
 		//Note: These rules fall back to the source element type, if there is no template
 		val nameRule = createNameExprRule(null, template, null)
-		// Without the type-use annotations that are applicable to declarations (rule 5 in TypeResolver)
-		val fieldTypeRule = createTypeRule(null, template?.asType, template, null)
-		val ()=>TypeMirror typeRule = [|fieldTypeRule.apply.accessorType]
+		val typeRule = createTypeRule(null, template?.asType, template, null)
 		val commentRule = createCommentRule(metaAnnotation, null,  avPrefix, null)
 		new MethodRule(metaAnnotation,  avPrefix,
 			null,
@@ -58,9 +54,7 @@ class GetterSetterRules {
 		val chain =  metaAnnotation.value("chain", boolean);
 		//Note: These rules fall back to the source element type, if there is no template
 		val nameRule = createNameExprRule(null, template, null)
-		// Without the type-use annotations that are applicable to declarations (rule 5 in TypeResolver)
-		val fieldTypeRule = createTypeRule(null, template?.asType, template, null)
-		val ()=>TypeMirror typeRule = [|fieldTypeRule.apply.accessorType]
+		val typeRule = createTypeRule(null, template?.asType, template, null)
 		val commentRule = createCommentRule(metaAnnotation, null,  avPrefix, null)
 		new MethodRule(metaAnnotation, avPrefix,
 			null,
