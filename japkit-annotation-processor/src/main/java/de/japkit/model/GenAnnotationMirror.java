@@ -1,7 +1,12 @@
 package de.japkit.model;
 
+import java.lang.annotation.ElementType;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 import javax.lang.model.element.AnnotationMirror;
@@ -29,11 +34,25 @@ public class GenAnnotationMirror implements AnnotationMirror {
 	private Map<ExecutableElement, GenAnnotationValue> elementValues = new LinkedHashMap<>();
 
 	/**
+	 * For type-use annotations: the kinds of declarations in whose types the annotation is generated. Empty means all.
+	 * Set by the attribute _inTypesOf of annotation templates. See {@link TypeUseAnnotations}.
+	 */
+	private Set<ElementType> inTypesOf = EnumSet.noneOf(ElementType.class);
+
+	/**
 	 * @param annotationType see {@link #annotationType}.
 	 */
 	public GenAnnotationMirror(final DeclaredType annotationType) {
 		super();
 		this.annotationType = annotationType;
+	}
+
+	public Set<ElementType> getInTypesOf() {
+		return Collections.unmodifiableSet(inTypesOf);
+	}
+
+	public void setInTypesOf(final Collection<ElementType> inTypesOf) {
+		this.inTypesOf = inTypesOf.isEmpty() ? EnumSet.noneOf(ElementType.class) : EnumSet.copyOf(inTypesOf);
 	}
 
 	@Override

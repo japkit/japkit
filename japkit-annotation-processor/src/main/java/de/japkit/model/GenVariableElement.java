@@ -18,12 +18,12 @@ public abstract class GenVariableElement extends GenElement implements VariableE
 	}
 
 	public void setType(final TypeMirror type) {
-		this.type = type;
+		this.type = TypeUseAnnotations.withoutCompilerAnnotations(type);
 	}
 
 	@Override
 	public void resolveContainedTypeVariables(final GenParameterizable parameterizable) {
-		this.type = parameterizable.resolveTypeVariables(this.type);
+		setType(parameterizable.resolveTypeVariables(this.type));
 	}
 
 	@Override
@@ -47,16 +47,16 @@ public abstract class GenVariableElement extends GenElement implements VariableE
 
 	public GenVariableElement(final TypeMirror type) {
 		super();
-		this.type = type;
+		setType(type);
 	}
 
 	public GenVariableElement(final Name simpleName, final TypeMirror type) {
 		super(simpleName);
-		this.type = type;
+		setType(type);
 	}
 
 	public GenVariableElement(final String simpleName, final TypeMirror type) {
 		super(simpleName);
-		this.type = type;
+		setType(type);
 	}
 }

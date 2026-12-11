@@ -84,6 +84,14 @@ class TypeUseClassFileTest {
 		assertNull(fieldType("sourceRoot").getAnnotation(TypeUseMarker.class));
 	}
 
+	@Test
+	void restrictsAnnotationTemplatesToTypesOfGivenKindsOfDeclarations() throws NoSuchFieldException, NoSuchMethodException {
+		assertNotNull(firstTypeArgument("validOnlyInFieldType").getAnnotation(Valid.class));
+		Method getter = TypeUseClassFileExampleGen.class.getDeclaredMethod("getValidOnlyInFieldType");
+		assertNull(assertInstanceOf(AnnotatedParameterizedType.class, getter.getAnnotatedReturnType())
+				.getAnnotatedActualTypeArguments()[0].getAnnotation(Valid.class));
+	}
+
 	private AnnotatedType firstTypeArgument(String fieldName) throws NoSuchFieldException {
 		return assertInstanceOf(AnnotatedParameterizedType.class, fieldType(fieldName))
 				.getAnnotatedActualTypeArguments()[0];

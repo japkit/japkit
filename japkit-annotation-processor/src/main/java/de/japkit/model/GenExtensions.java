@@ -252,6 +252,9 @@ public class GenExtensions {
 				it.setValue(avEntry.getKey().getSimpleName().toString(), GenExtensions.copy(avEntry.getValue(), valueTransformer));
 			};
 			am.getElementValues().entrySet().forEach(_function_1);
+			if (am instanceof GenAnnotationMirror) {
+				it.setInTypesOf(((GenAnnotationMirror) am).getInTypesOf());
+			}
 		};
 		return ObjectExtensions.<GenAnnotationMirror> operator_doubleArrow(_genAnnotationMirror, _function);
 	}

@@ -88,7 +88,7 @@ public abstract class GenExecutableElement extends GenParameterizable implements
 
 	@Override
 	public void resolveContainedTypeVariables(final GenParameterizable parameterizable) {
-		this.returnType = parameterizable.resolveTypeVariables(this.returnType);
+		setReturnType(parameterizable.resolveTypeVariables(this.returnType));
 		final Consumer<VariableElement> _function = (VariableElement p) -> {
 			((GenVariableElement) p).resolveContainedTypeVariables(parameterizable);
 		};
@@ -109,7 +109,7 @@ public abstract class GenExecutableElement extends GenParameterizable implements
 				|| Objects.equal(returnType.getKind(), TypeKind.NULL))) {
 			_xifexpression = ExtensionRegistry.<TypesExtensions> get(TypesExtensions.class).getNoType(TypeKind.VOID);
 		} else {
-			_xifexpression = returnType;
+			_xifexpression = TypeUseAnnotations.withoutCompilerAnnotations(returnType);
 		}
 		this.returnType = _xifexpression;
 	}
@@ -182,7 +182,7 @@ public abstract class GenExecutableElement extends GenParameterizable implements
 	}
 
 	public void addThrownType(final TypeMirror aThrownType_) {
-		this.thrownTypes.add(aThrownType_);
+		this.thrownTypes.add(TypeUseAnnotations.withoutCompilerAnnotations(aThrownType_));
 	}
 
 	public void removeThrownType(final TypeMirror aThrownType_) {

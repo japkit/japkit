@@ -253,6 +253,89 @@ class TypeUseTest {
 		assertNotNull(validField.getAnnotation(Valid.class));
 	}
 
+	@Test
+	void restrictsAnnotationTemplatesToTypesOfGivenKindsOfDeclarations() throws NoSuchFieldException, NoSuchMethodException {
+		assertNotNull(firstTypeArgument("validOnlyInFieldType").getAnnotation(Valid.class));
+		Method getter = TypeUseExampleGen.class.getDeclaredMethod("getValidOnlyInFieldType");
+		assertNull(firstTypeArgument(getter.getAnnotatedReturnType()).getAnnotation(Valid.class));
+		Method templateSetter = TypeUseExampleGen.class.getDeclaredMethod("setValidOnlyInFieldType", List.class);
+		assertNull(firstTypeArgument(templateSetter.getAnnotatedParameterTypes()[0]).getAnnotation(Valid.class));
+
+		assertNotNull(firstTypeArgument("validInFieldAndParameterTypes").getAnnotation(Valid.class));
+		Method getter2 = TypeUseExampleGen.class.getDeclaredMethod("getValidInFieldAndParameterTypes");
+		assertNull(firstTypeArgument(getter2.getAnnotatedReturnType()).getAnnotation(Valid.class));
+		Method setter2 = TypeUseExampleGen.class.getDeclaredMethod("setValidInFieldAndParameterTypes", List.class);
+		assertNotNull(firstTypeArgument(setter2.getAnnotatedParameterTypes()[0]).getAnnotation(Valid.class));
+	}
+
+	@Test
+	void generatesAnnotationOfDeclarationAndTypeOnceIfAddedByAnnotationMapping()
+			throws NoSuchFieldException, NoSuchMethodException {
+		// A repeated, non-repeatable annotation would not compile. So, compiling the generated class is part of the test.
+		java.lang.reflect.Field field = TypeUseExampleGen.class.getDeclaredField("mappedAndTypeAnnotated");
+		assertNotNull(field.getAnnotation(DeclarationAndTypeUseMarker.class));
+		assertNotNull(field.getAnnotatedType().getAnnotation(DeclarationAndTypeUseMarker.class));
+
+		Method method = TypeUseExampleGen.class.getDeclaredMethod("mappedAndTypeAnnotatedParam", String.class);
+		assertNotNull(method.getParameters()[0].getAnnotation(DeclarationAndTypeUseMarker.class));
+		assertNotNull(method.getAnnotatedParameterTypes()[0].getAnnotation(DeclarationAndTypeUseMarker.class));
+
+		Method method2 = TypeUseExampleGen.class.getDeclaredMethod("mappedAndTypeAnnotatedMethod", String.class);
+		assertNotNull(method2.getAnnotation(DeclarationAndTypeUseMarker.class));
+		assertNotNull(method2.getAnnotatedReturnType().getAnnotation(DeclarationAndTypeUseMarker.class));
+
+		java.lang.reflect.Field array = TypeUseExampleGen.class.getDeclaredField("mappedAndTypeAnnotatedArray");
+		assertNotNull(array.getAnnotation(DeclarationAndTypeUseMarker.class));
+		AnnotatedArrayType arrayType = assertInstanceOf(AnnotatedArrayType.class, array.getAnnotatedType());
+		assertNotNull(arrayType.getAnnotatedGenericComponentType().getAnnotation(DeclarationAndTypeUseMarker.class));
+		assertNull(arrayType.getAnnotation(DeclarationAndTypeUseMarker.class));
+	}
+
+	@Test
+	void restrictsAnnotationTemplatesToReturnTypesAndSupertypes() throws NoSuchFieldException, NoSuchMethodException {
+		assertNull(firstTypeArgument("validOnlyInGetterType").getAnnotation(Valid.class));
+		Method getter = TypeUseExampleGen.class.getDeclaredMethod("getValidOnlyInGetterType");
+		assertNotNull(firstTypeArgument(getter.getAnnotatedReturnType()).getAnnotation(Valid.class));
+
+		AnnotatedParameterizedType typeUseInterface = assertInstanceOf(AnnotatedParameterizedType.class,
+				TypeUseExampleGen.class.getAnnotatedInterfaces()[1]);
+		assertEquals(TypeUseInterface.class, ((ParameterizedType) typeUseInterface.getType()).getRawType());
+		assertNotNull(typeUseInterface.getAnnotatedActualTypeArguments()[0].getAnnotation(Valid.class));
+		assertNull(typeUseInterface.getAnnotatedActualTypeArguments()[1].getAnnotation(Valid.class));
+	}
+
+	@Test
+	void restrictsAnnotationTemplatesAtAllPositions() throws NoSuchFieldException, NoSuchMethodException {
+		AnnotatedParameterizedType fieldList = assertInstanceOf(AnnotatedParameterizedType.class,
+				assertInstanceOf(AnnotatedParameterizedType.class, fieldType("nestedValidOnlyInFieldType"))
+						.getAnnotatedActualTypeArguments()[1]);
+		AnnotatedWildcardType fieldWildcard = assertInstanceOf(AnnotatedWildcardType.class,
+				fieldList.getAnnotatedActualTypeArguments()[0]);
+		assertNotNull(fieldWildcard.getAnnotatedUpperBounds()[0].getAnnotation(Valid.class));
+
+		Method getter = TypeUseExampleGen.class.getDeclaredMethod("getNestedValidOnlyInFieldType");
+		AnnotatedParameterizedType getterList = assertInstanceOf(AnnotatedParameterizedType.class,
+				assertInstanceOf(AnnotatedParameterizedType.class, getter.getAnnotatedReturnType())
+						.getAnnotatedActualTypeArguments()[1]);
+		AnnotatedWildcardType getterWildcard = assertInstanceOf(AnnotatedWildcardType.class,
+				getterList.getAnnotatedActualTypeArguments()[0]);
+		assertNull(getterWildcard.getAnnotatedUpperBounds()[0].getAnnotation(Valid.class));
+
+		assertNotNull(fieldType("arrayValidOnlyInFieldType").getAnnotation(Valid.class));
+		Method arrayGetter = TypeUseExampleGen.class.getDeclaredMethod("getArrayValidOnlyInFieldType");
+		assertNull(arrayGetter.getAnnotatedReturnType().getAnnotation(Valid.class));
+	}
+
+	@Test
+	void keepsRestrictedAnnotationsInTypesOfGeneratedElements() throws NoSuchFieldException {
+		assertNotNull(firstTypeArgument("validOnlyInFieldTypeCopy").getAnnotation(Valid.class));
+		assertNotNull(firstTypeArgument("validOnlyInFieldTypeFromGetter").getAnnotation(Valid.class));
+	}
+
+	private AnnotatedType firstTypeArgument(AnnotatedType type) {
+		return assertInstanceOf(AnnotatedParameterizedType.class, type).getAnnotatedActualTypeArguments()[0];
+	}
+
 	private AnnotatedType firstTypeArgument(String fieldName) throws NoSuchFieldException {
 		return assertInstanceOf(AnnotatedParameterizedType.class, fieldType(fieldName)).getAnnotatedActualTypeArguments()[0];
 	}

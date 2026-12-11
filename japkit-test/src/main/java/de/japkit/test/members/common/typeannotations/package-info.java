@@ -10,8 +10,10 @@
  * Type-use annotations of source types, for example of the field types of the annotated class, are not taken over.
  * <p>
  * Getters and setters generated for a field have the type of the field including its type-use annotations, as record
- * accessors do. If a type-use annotation shall only be on the field (for example {@code @Valid}, which Bean Validation
- * evaluates on the field and on the getter), write the accessor as template method with its own type.
+ * accessors do. An annotation template on a type can restrict the annotation to the types of some kinds of
+ * declarations. For example, {@code List<@Valid_(_inTypesOf = ElementType.FIELD) SrcType>} generates {@code @Valid}
+ * in the type of a field, but not in the types of its getter and setter. This is useful, since Bean Validation
+ * evaluates {@code @Valid} on the field and on the getter.
  * <p>
  * With javac 21, the compiler only provides type-use annotations of templates that are read from class files (for
  * example, from a jar) if the option {@code -XDaddTypeAnnotationsToSymbol=true} is set (JDK-8225377). Since JDK 22,

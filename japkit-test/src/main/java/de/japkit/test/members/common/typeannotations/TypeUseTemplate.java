@@ -1,18 +1,22 @@
 package de.japkit.test.members.common.typeannotations;
 
+import java.lang.annotation.ElementType;
 import java.util.List;
 
 import de.japkit.annotationtemplates.BeanValidationAnnotationTemplatesGen.Valid_;
 import de.japkit.annotations.RuntimeMetadata;
 import de.japkit.functions.SrcType;
+import de.japkit.metaannotations.Annotation;
 import de.japkit.metaannotations.Clazz;
 import de.japkit.metaannotations.DefaultCase;
 import de.japkit.metaannotations.Field;
 import de.japkit.metaannotations.Getter;
 import de.japkit.metaannotations.Matcher;
 import de.japkit.metaannotations.Method;
+import de.japkit.metaannotations.Param;
 import de.japkit.metaannotations.Setter;
 import de.japkit.metaannotations.Switch;
+import de.japkit.metaannotations.Var;
 import de.japkit.metaannotations.classselectors.ClassSelector;
 import de.japkit.metaannotations.classselectors.ClassSelectorKind;
 import de.japkit.metaannotations.classselectors.GeneratedClass;
@@ -31,7 +35,8 @@ import de.japkit.test.members.common.typeannotations.annotations.TypeUseMarker_;
  */
 @Clazz(fields = @Field(src = "#{src.declaredFields.findByName('sourceNested')}", nameExpr = "#{src.simpleName}WithoutTemplate"))
 @RuntimeMetadata
-public class TypeUseTemplate extends @TypeUseMarker TypeUseBase implements @TypeUseMarker Comparable<@TypeUseMarker String> {
+public class TypeUseTemplate extends @TypeUseMarker TypeUseBase implements @TypeUseMarker Comparable<@TypeUseMarker String>,
+		TypeUseInterface<@Valid_(_inTypesOf = ElementType.TYPE) String, @Valid_(_inTypesOf = ElementType.FIELD) String> {
 	/**
 	 * A field for each field of the annotated class. The type-use annotations of the source field types are not taken
 	 * over.
@@ -127,8 +132,7 @@ public class TypeUseTemplate extends @TypeUseMarker TypeUseBase implements @Type
 
 	/**
 	 * Getters and setters get the type of the field including its type-use annotations (also if they are on the
-	 * outermost type). If an annotation shall only be on the field, write the accessor as template method with its own
-	 * type instead.
+	 * outermost type). To restrict an annotation to the type of the field, see validOnlyInFieldType below.
 	 */
 	@Field(getter = @Getter, setter = @Setter)
 	private @TypeUseMarker List<@TypeUseMarker String> withAccessors;
@@ -236,6 +240,98 @@ public class TypeUseTemplate extends @TypeUseMarker TypeUseBase implements @Type
 	@Field
 	@Valid_
 	private List<String> validField;
+
+	/**
+	 * The type of the properties of a builder, for example. It is computed once and used for the field and for the
+	 * accessors.
+	 */
+	@Switch
+	static class builderPropertyTypeSwitch {
+		/**
+		 * Bean Validation evaluates Valid on fields and on getters. To validate the elements only once, Valid is
+		 * restricted to the types of fields by _inTypesOf.
+		 */
+		@DefaultCase
+		List<@Valid_(_inTypesOf = ElementType.FIELD) SrcType> dflt;
+	}
+
+	@Var(fun = builderPropertyTypeSwitch.class)
+	class BuilderPropertyType {
+	}
+
+	/**
+	 * The field has the type {@code List<@Valid TypeUseExample>}, the getter returns {@code List<TypeUseExample>}.
+	 */
+	@Field(getter = @Getter)
+	private BuilderPropertyType validOnlyInFieldType;
+
+	/**
+	 * A setter written as template method. Its parameter has the type {@code List<TypeUseExample>}.
+	 */
+	@Method(bodyCode = "this.validOnlyInFieldType = validOnlyInFieldType;")
+	public void setValidOnlyInFieldType(BuilderPropertyType validOnlyInFieldType) {
+	}
+
+	/**
+	 * Valid is generated in the types of the field and of the setter parameter, but not in the return type of the
+	 * getter.
+	 */
+	@Field(getter = @Getter, setter = @Setter)
+	private List<@Valid_(_inTypesOf = { ElementType.FIELD, ElementType.PARAMETER }) SrcType> validInFieldAndParameterTypes;
+
+	/** Valid is only generated in the return type of the getter, not in the type of the field. */
+	@Field(getter = @Getter)
+	private List<@Valid_(_inTypesOf = ElementType.METHOD) SrcType> validOnlyInGetterType;
+
+	/**
+	 * The restriction applies at all positions: here, to the bound of a wildcard in a type argument of a map value.
+	 */
+	@Field(getter = @Getter)
+	private java.util.Map<String, List<? extends @Valid_(_inTypesOf = ElementType.FIELD) SrcType>> nestedValidOnlyInFieldType;
+
+	/** The same for an array type. */
+	@Field(getter = @Getter)
+	private SrcType @Valid_(_inTypesOf = ElementType.FIELD) [] arrayValidOnlyInFieldType;
+
+	/**
+	 * The type of a generated field, taken over by a type function, keeps the restricted annotation. Here, it is the
+	 * type of a field again, so Valid is generated.
+	 */
+	@Field(src = "#{genClass.declaredFields.findByName('validOnlyInFieldType')}")
+	private SrcType $name$Copy;
+
+	/**
+	 * The return type of the generated getter also contains the restricted annotation, although it is not generated
+	 * there. Here, it is used as type of a field, so Valid is generated.
+	 */
+	@Field(src = "#{genClass.declaredMethods.findByName('getValidOnlyInFieldType')}", nameExpr = "validOnlyInFieldTypeFromGetter")
+	private SrcType fromGetter;
+
+	/**
+	 * An annotation that is added to the field by an annotation mapping and that is also written on the type is
+	 * generated only once, since an annotation on a field declaration also applies to its type.
+	 */
+	@Field(annotations = @Annotation(targetAnnotation = DeclarationAndTypeUseMarker.class))
+	private java.lang.@DeclarationAndTypeUseMarker String mappedAndTypeAnnotated;
+
+	/** The same for a parameter. */
+	@Method(bodyCode = "return value;")
+	public String mappedAndTypeAnnotatedParam(
+			@Param(annotations = @Annotation(targetAnnotation = DeclarationAndTypeUseMarker.class)) java.lang.@DeclarationAndTypeUseMarker String value) {
+		return value;
+	}
+
+	/** The same for the return type of a method. */
+	@Method(bodyCode = "return value;", annotations = @Annotation(targetAnnotation = DeclarationAndTypeUseMarker.class))
+	public java.lang.@DeclarationAndTypeUseMarker String mappedAndTypeAnnotatedMethod(String value) {
+		return value;
+	}
+
+	/**
+	 * The same for an array type. An annotation on the declaration applies to the element type, not to the array type.
+	 */
+	@Field(annotations = @Annotation(targetAnnotation = DeclarationAndTypeUseMarker.class))
+	private java.lang.@DeclarationAndTypeUseMarker String[] mappedAndTypeAnnotatedArray;
 
 	@Method(bodyCode = "return 0;")
 	@Override

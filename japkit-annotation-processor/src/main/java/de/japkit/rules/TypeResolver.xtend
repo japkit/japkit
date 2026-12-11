@@ -81,9 +81,10 @@ class TypeResolver {
 	/*
 	 * Type-use annotations
 	 * 
-	 * The emitter only renders the type-use annotations of Gen* types (see JavaEmitter). Compiler types (javac / ECJ)
-	 * carry the annotations from the source code they come from; those are never rendered. Thus, a type-use annotation
-	 * is generated if and only if it has been put into a Gen* type. This happens only here and follows these rules:
+	 * Only Gen* types carry type-use annotations taken over from templates. Compiler types (javac / ECJ) carry the
+	 * annotations from the source code they come from; those are removed when a type enters the model (see
+	 * TypeUseAnnotations). Thus, a type-use annotation is generated if and only if it has been put into a Gen* type.
+	 * This happens only here and follows these rules:
 	 * 
 	 * 1. Annotations written on the type of a template element are taken over (resolveTemplateType). They are treated
 	 *    like the annotations of template elements (see RuleUtils.templateTypeAnnotations). This includes the types of
@@ -92,8 +93,11 @@ class TypeResolver {
 	 *    its type, although the compiler reports them for the leftmost type position, too (see resolveTemplateType).
 	 * 3. Annotations of all other compiler types are never taken over (resolveType). This covers types from the source,
 	 *    results of type functions, types of copied members and annotation values.
-	 * 4. Annotations that have been taken over into a Gen* type are kept, also if the type is rebuilt. For example, the
-	 *    getter for a field of type List<@Valid Child> returns List<@Valid Child>.
+	 * 4. Annotations that have been taken over into a Gen* type are kept, also if the type is rebuilt. For example, a
+	 *    type function returning the type of a generated element keeps its annotations.
+	 * 
+	 * Annotations restricted to some kinds of declarations (_inTypesOf) are kept in the type, too. The restriction is
+	 * applied when a declaration is rendered (see JavaEmitter and TypeUseAnnotations.isGeneratedIn).
 	 */
 
 	/**

@@ -2,6 +2,7 @@ package de.japkit.annotationtemplates;
 
 import static de.japkit.metaannotations.classselectors.ClassSelectorKind.INNER_CLASS_NAME;
 
+import java.lang.annotation.ElementType;
 import java.lang.annotation.Target;
 
 import javax.lang.model.element.ElementKind;
@@ -80,6 +81,18 @@ public class AnnotationTemplatesTemplate {
 		 * @return as an alternative to the cond expression, a boolean function can be called.
 		 */
 		Class<?>[] _condFun() default {};
+
+		/**
+		 * Only applies if this annotation template is used on a type in the template, for example on a type argument
+		 * (type-use annotation). The kinds of declarations in whose types the annotation is generated: FIELD (field
+		 * type), METHOD (return type), PARAMETER (parameter type), TYPE (superclass and interfaces). By default, it is
+		 * generated in the types of all declarations. For example, {@code List<@Valid_(_inTypesOf = ElementType.FIELD) SrcType>}
+		 * generates {@code @Valid} in the type of a field, but not in the types of its getter and setter.
+		 * 
+		 * @return the kinds of declarations
+		 */
+		@Method(cond = "#{src.asElement().at['java.lang.annotation.Target'] != null && src.asElement().at['java.lang.annotation.Target'].value.stream().map(t -> t.simpleName.toString()).toList().contains('TYPE_USE')}")
+		ElementType[] _inTypesOf() default {};
 		
 		@Template(src = "#{elements.declaredMethods(src.asElement())}")
 		public @interface AnnotationTemplateAVMembers {
