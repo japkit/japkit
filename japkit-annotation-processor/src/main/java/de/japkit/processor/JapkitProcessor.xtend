@@ -38,6 +38,7 @@ import de.japkit.services.AnnotationException
 import de.japkit.rules.RuleException
 import java.io.StringWriter
 import java.io.PrintWriter
+import javax.annotation.processing.FilerException
 
 
 /**
@@ -735,6 +736,13 @@ class JapkitProcessor extends AbstractProcessor {
 				writer.append(code)
 				writer.close
 				printDiagnosticMessage ['''Source file written: «typeElement.qualifiedName»''']		
+			} catch (FilerException e) {
+				if (processingEnv.elementUtils.getTypeElement(typeElement.qualifiedName) === null) {
+					logFilerException(typeElement, e);
+					throw e;
+				}
+				reportTypeAlreadyExists(typeElement, orgClass, e)
+				return false
 			} catch (Exception e) {
 				logFilerException(typeElement, e);
 				throw e;
@@ -751,6 +759,21 @@ class JapkitProcessor extends AbstractProcessor {
 
 	}
 	
+	/**
+	 * The type to generate exists already, but japkit has not generated it in this compilation. 
+	 * ecj's batch Filer refuses to create a source file for any type it already knows, even for a class file 
+	 * on the class path (https://github.com/eclipse-jdt/eclipse.jdt.core/issues/1482). javac only warns in that case.
+	 * Report this as an error on the annotated class instead of failing with an internal compiler error.
+	 */
+	def private reportTypeAlreadyExists(TypeElement typeElement, QualifiedNameable orgClass, FilerException e) {
+		reportMessage(
+			'''«typeElement.qualifiedName» cannot be generated: «e.message». ''' +
+			'''A type with this name already exists, but japkit has not generated it in this compilation. ''' +
+			'''The Eclipse compiler (ecj) also refuses this for a class file on the class path, for example in the output directory (https://github.com/eclipse-jdt/eclipse.jdt.core/issues/1482). ''' +
+			'''Usual causes: another build writes to the same output directory at the same time (for example the automatic build of an IDE), a stale class file, or a hand-written class with the same name.''',
+			orgClass, Kind.ERROR)
+	}
+
 	//debug logging for https://bugs.eclipse.org/bugs/show_bug.cgi?id=540090
 	def logFilerException(TypeElement typeElement, Exception e) {
 		processingEnv.messager.printMessage(Kind::WARNING, '''Error when writing source file «typeElement.qualifiedName»: «e», cause: «e.rootCause.message» 
