@@ -56,6 +56,24 @@ class ScopeRule<T> implements Function1<(Object)=>T,List<T>>, Function2<(Object)
 		resultVarName = if(resultVarAV.nullOrEmpty) metaElement?.simpleName?.toString else resultVarAV;	
 		this.srcRule = if(shallCreateSrcRule) createSrcRule(metaAnnotation, avPrefix)	
 	}
+
+	new(
+		AnnotationMirror metaAnnotation,
+		Element metaElement,
+		boolean isLibrary,
+		String avPrefix,
+		()=>Object srcRule
+	) {
+		srcVarName = metaAnnotation?.value("srcVar".withPrefix(avPrefix), String)
+		varRules = createELVariableRules(metaAnnotation, metaElement, avPrefix)
+		libraryRules = createLibraryRules(metaAnnotation, avPrefix)
+		selfLibrary = if(isLibrary) new LibraryRule(metaAnnotation, metaElement as TypeElement)
+
+		resultVarAnnotation = metaElement?.annotationMirror(ResultVar)
+		val resultVarAV = resultVarAnnotation?.value("value".withPrefix(avPrefix), String);
+		resultVarName = if(resultVarAV.nullOrEmpty) metaElement?.simpleName?.toString else resultVarAV;
+		this.srcRule = srcRule
+	}
 	
 	override apply((Object)=>T closure) {
 		apply(null, closure)

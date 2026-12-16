@@ -198,7 +198,7 @@ class RuleUtils {
 
 	def <T> ScopeRule<T> createScopeRule(AnnotationMirror metaAnnotation, Element metaElement, String avPrefix,
 		()=>Object srcRule) {
-		createScopeRule(metaAnnotation, metaElement, false, avPrefix, true)
+		new ScopeRule<T>(metaAnnotation, metaElement, false, avPrefix, srcRule)
 	}
 
 	/**Rule that creates a new scope for each src element given by the source rule and executes the given closure within that scope. 

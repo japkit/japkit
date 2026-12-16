@@ -20,7 +20,7 @@ class DelegateMethodsRule extends MemberRuleSupport<ExecutableElement, GenMethod
 			val srcElement = currentSrcElement
 			valueStack.put("delegate", srcElement)
 			val delegateTypeElement = srcElement.srcType.asTypeElement
-			delegateTypeElement.allMethods.filter[m|methodFilter.nullOrEmpty || methodFilter.exists[matches(m)]]
+			delegateTypeElement.allMethods.filter[m|m.notDeclaredBy(Object.name) && (methodFilter.nullOrEmpty || methodFilter.exists[matches(m)])]
 		]
 	}
 
